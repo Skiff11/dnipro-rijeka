@@ -1,0 +1,42 @@
+name: Publish optimized SEO site
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/seo-build.yml
+      - .github/scripts/build_seo.py
+      - .github/scripts/test_seo.py
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Build optimized HTML, photos and sitemap
+        run: python3 .github/scripts/build_seo.py
+      - name: Validate SEO site and all image links
+        run: python3 .github/scripts/test_seo.py
+      - name: Commit generated site into main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html sitemap.xml .nojekyll README-SEO.txt assets/images/
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish optimized SEO site and images"
+            git push origin HEAD:main
+          fi
+      - name: Request GitHub Pages build of updated main branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl --fail-with-body -sS -L --retry 3 -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds"
