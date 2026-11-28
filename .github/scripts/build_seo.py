@@ -50,7 +50,7 @@ text = text.replace('«Дніпро»-Рієка | Українська куль
 text = text.replace('Українська культурна спільнота «Дніпро»-Рієка в Хорватії: події, новини, культура та історії громади.', seo_description)
 text = text.replace('Українська культурна спільнота «Дніпро»-Рієка в Хорватії', seo_description)
 
-if 'data-dn-seo="v1"' not in text:
+if 'rel="canonical"' not in text:
     logo_matches = re.findall(r'(?is)<img[^>]*?alt="Логотип організації"[^>]*?src="([^"]+)', text)
     logo = logo_matches[0] if logo_matches else None
     if not logo:
@@ -97,7 +97,8 @@ INDEX.write_text(text, encoding='utf-8')
 </urlset>
 ''', encoding='utf-8')
 (ROOT / '.nojekyll').touch()
-(ROOT / 'README-SEO.txt').write_text('''Дніпро — Рієка: SEO для GitHub Pages
+if not (ROOT / 'README-SEO.txt').exists():
+    (ROOT / 'README-SEO.txt').write_text('''Дніпро — Рієка: SEO для GitHub Pages
 
 Сайт: https://skiff11.github.io/dnipro-rijeka/
 Sitemap: https://skiff11.github.io/dnipro-rijeka/sitemap.xml

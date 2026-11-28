@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
 assert len(html.encode('utf-8')) < 2_000_000, 'HTML too large for Googlebot'
 assert 'data:image/' not in html.lower(), 'Inline images remain'
-assert '<link rel="canonical"' in html and 'data-dn-seo="v1"' in html
+assert '<link rel="canonical"' in html
 assert 'application/ld+json' in html and 'name="robots"' in html
 assert 'Віктор Камінський' in html and 'Віталій Клок' in html, 'Participants missing'
 assert 'page-uchasnyky-orhanizatsiyi' in html, 'Participants page missing'
