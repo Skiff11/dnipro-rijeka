@@ -12,7 +12,7 @@ assert 'application/ld+json' in html and 'name="robots"' in html
 assert 'Віктор Камінський' in html and 'Віталій Клок' in html, 'Participants missing'
 assert 'page-uchasnyky-orhanizatsiyi' in html, 'Participants page missing'
 assert 'page-istoriya' in html or 'Історія створення' in html, 'History page missing'
-images = sorted(set(re.findall(r'assets/images/[0-9a-f]{16}\\.(?:png|jpg|gif|webp|svg|avif)', html)))
+images = sorted(set(re.findall(r'assets/images/[0-9a-f]{16}[.](?:png|jpg|gif|webp|svg|avif)', html)))
 assert len(images) >= 100, f'Too few image links: {len(images)}'
 missing = [path for path in images if not (ROOT / path).is_file()]
 assert not missing, f'Missing images: {missing[:5]}'
