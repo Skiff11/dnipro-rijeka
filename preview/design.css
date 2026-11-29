@@ -180,3 +180,11 @@ body.dn-proto #publicSite #top .dn-proto-language-pop button{border:0;background
 body.dn-proto #publicSite #top .dn-proto-language-pop button:hover{background:color-mix(in srgb,var(--p-blue) 10%,var(--p-card))}
 body.dn-proto #publicSite #top .dn-proto-settings :is(summary,button):active{transform:scale(.97)}
 @media(max-width:700px){body.dn-proto #publicSite #top .dn-proto-settings{gap:4px}body.dn-proto #publicSite #top .dn-proto-language{min-width:61px}body.dn-proto #publicSite #top .dn-proto-language>summary{min-height:37px;padding:8px;font-size:11px}body.dn-proto #publicSite #top .dn-proto-theme{width:38px;height:38px;font-size:17px!important}}
+/* Language trigger repair: do not use browser-native <details>/<summary>. */
+body.dn-proto #publicSite #top .dn-proto-language-trigger{display:flex;align-items:center;justify-content:center;width:100%;min-height:41px;border:0;background:transparent;color:var(--p-ink);padding:9px 11px;font:inherit;font-size:12px;font-weight:850;cursor:pointer;border-radius:13px;white-space:nowrap}
+body.dn-proto #publicSite #top [data-proto-lang-label]{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+body.dn-proto #publicSite #top .dn-lang-flag{width:21px;height:16px;object-fit:cover;display:inline-block;border-radius:2px;flex:none;vertical-align:middle}
+body.dn-proto #publicSite #top .dn-proto-language-pop{display:none}
+body.dn-proto #publicSite #top .dn-proto-language.is-open .dn-proto-language-pop{display:grid}
+body.dn-proto #publicSite #top .dn-proto-language-pop button{display:flex;align-items:center;gap:9px;width:100%}
+@media(max-width:700px){body.dn-proto #publicSite #top .dn-proto-language-trigger{min-height:37px;padding:8px;font-size:11px}}
