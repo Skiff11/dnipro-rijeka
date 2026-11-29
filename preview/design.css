@@ -378,7 +378,11 @@ body.dn-proto #publicSite[data-dn-proto-page^="page-"] .footer #dn-social-feed{
  display:none!important;
 }
 body.dn-proto #publicSite #page-page-1793893457291 .dn-review-grid{
- gap:clamp(16px,2.2vw,25px)!important;
+ /* Do not add row-gap to the 10px masonry tracks: it multiplies per card. */
+ column-gap:clamp(16px,2.2vw,25px)!important;
+}
+body.dn-proto #publicSite #page-page-1793893457291 .dn-review-grid.dn-v108-masonry{
+ row-gap:0!important;
 }
 body.dn-proto #publicSite #page-page-1793893457291 .dn-review-card{
  position:relative!important;isolation:isolate;overflow:hidden;
