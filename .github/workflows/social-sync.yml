@@ -8,6 +8,7 @@ on:
     paths:
       - .github/workflows/social-sync.yml
       - .github/scripts/social_sync.py
+      - .github/scripts/facebook_sync.py
 permissions:
   contents: write
 jobs:
@@ -25,13 +26,20 @@ jobs:
           python-version: '3.12'
       - name: Update public YouTube data
         run: python .github/scripts/social_sync.py
-      - name: Commit only refreshed social snapshot
+      - name: Validate Facebook parser without using API credits
+        run: python .github/scripts/facebook_sync.py --self-test
+      - name: Fetch latest public Facebook group post
+        env:
+          SOCIALCRAWL_API_KEY: ${{ secrets.SOCIALCRAWL_API_KEY }}
+          FACEBOOK_GROUP_URL: ${{ vars.FACEBOOK_GROUP_URL }}
+        run: python .github/scripts/facebook_sync.py
+      - name: Commit refreshed public social data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add preview/social-data.json
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh preview latest YouTube upload"
+            git commit -m "Refresh preview YouTube and Facebook feeds"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
