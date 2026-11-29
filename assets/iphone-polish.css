@@ -131,3 +131,24 @@ body[data-site-theme="light"] #publicSite .dn-history-card :is(.dn-history-title
 body[data-site-theme="light"] #publicSite .dn-team-card :is(.dn-team-name,.dn-team-role){color:inherit}
 @media(max-width:680px){#publicSite #page-istoriya-stvorennya .dn-foundation-wrap{width:calc(100% - 24px)!important}#publicSite .site-header{backdrop-filter:none!important}}
 @media(max-width:380px){#publicSite #page-istoriya-stvorennya .dn-foundation-wrap{width:calc(100% - 16px)!important}}
+
+/* v11.1 — Android/iOS touch-highlight fix (2026-11-29).
+   The old visual editor exported cursor:pointer on entire static sections.
+   Chromium Android's default 40%-opaque cyan tap highlight covered full panels
+   and fixed buttons, looking like duplicated/tinted content after a tap.
+   Keep native links, buttons, reading and scrolling functional. */
+html,body,#publicSite,#publicSite *,
+.site-theme-toggle,#dnNativeLanguageDock,#dnNativeLanguageDock *{
+  -webkit-tap-highlight-color:transparent!important;
+}
+@media (hover:none),(pointer:coarse){
+  #publicSite :is(main,section,.wrap,.hero-content,.about-layout,.about-card,.gallery-info-card,
+                  .section-head,.card-body,.quote,.contact-box,.dn-foundation-reading,
+                  .dn-foundation-article,.dn-review-banner,.dn-team-banner,.dn-history-banner,
+                  .dn-foundation-hero){cursor:default!important}
+  #publicSite :is(a,button,summary,[role="button"],[role="link"],[data-dn-target-page]),
+  body :is(.site-theme-toggle,#dnNativeLanguageButton){
+    cursor:pointer!important;-webkit-touch-callout:none;touch-action:manipulation
+  }
+  #publicSite [data-label="Порожнє поле на фоні"]{pointer-events:none!important}
+}
