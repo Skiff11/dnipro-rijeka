@@ -281,3 +281,20 @@ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post{
  body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{padding:0 18px!important}
  body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{padding:13px 18px 18px}
 }
+
+/* v29: no empty height in the Facebook card and consistent glass actions. */
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--fb,
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile{
+ min-height:0!important;height:auto!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link.dn-social-link{
+ display:inline-flex!important;align-self:flex-start!important;justify-content:center!important;
+ margin:0 15px 15px!important;padding:11px 15px!important;
+ width:max-content!important;min-height:42px!important;border-radius:999px!important;
+ font-size:13px!important;line-height:1.2!important;font-weight:800!important;
+ box-sizing:border-box!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link:focus-visible,
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link:focus-visible{
+ outline:3px solid var(--p-gold,#efc96e)!important;outline-offset:3px!important;
+}
