@@ -201,3 +201,10 @@ body.dn-proto #publicSite .dn-nav-pages.is-closing .dn-nav-menu{animation:dn-men
 body.dn-proto #publicSite #top .dn-proto-language-pop{display:grid!important;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-10px) scale(.96);transform-origin:top right;transition:opacity .3s ease,transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s;will-change:transform,opacity}
 body.dn-proto #publicSite #top .dn-proto-language.is-open .dn-proto-language-pop{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .3s ease,transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s}
 @media(prefers-reduced-motion:reduce){body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu,body.dn-proto #publicSite .dn-nav-pages.is-closing .dn-nav-menu{animation:none!important}body.dn-proto #publicSite #top .dn-proto-language-pop{transition:none!important}}
+
+/* v20: uniformly weighted links in the Pages dropdown (including Founding). */
+body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu>a,
+body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu>a:first-child,
+body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu>a.dn-foundation-nav-link{font-weight:500!important}
+/* Ukrainian tryzub badge uses a clean, balanced line engraving. */
+body.dn-proto #publicSite .dn-proto-feature:first-child .dn-proto-feature-icon svg{stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
