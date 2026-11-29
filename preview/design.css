@@ -324,3 +324,49 @@ body.dn-proto #publicSite .dn-proto-banner-note{
   margin:-8px 3px 22px!important;font-size:14px!important;
  }
 }
+
+/* v32 — soft sea-wave backdrop, theme-aware; isolated to the redesign preview. */
+body.dn-proto {
+  --dn-wave-base-a:#f3f7fd;
+  --dn-wave-base-b:#eaf2fb;
+  --dn-wave-glow-a:rgba(84,144,206,.055);
+  --dn-wave-glow-b:rgba(67,126,193,.042);
+  --dn-wave-trace:rgba(72,128,189,.068);
+  --dn-wave-trace-soft:rgba(72,128,189,.038);
+}
+body.dn-proto[data-site-theme="dark"] {
+  --dn-wave-base-a:#0b1b31;
+  --dn-wave-base-b:#10233a;
+  --dn-wave-glow-a:rgba(99,161,224,.063);
+  --dn-wave-glow-b:rgba(67,125,193,.055);
+  --dn-wave-trace:rgba(166,208,251,.066);
+  --dn-wave-trace-soft:rgba(166,208,251,.035);
+}
+/* All layers live on the backdrop itself, rather than an overlay above content:
+   this preserves clickable links, sticky menus and text contrast. */
+body.dn-proto #publicSite {
+  background-color:var(--dn-wave-base-a)!important;
+  background-image:
+    radial-gradient(circle at 1% 12%, transparent 0 211px, var(--dn-wave-trace) 212px 213px, transparent 214px),
+    radial-gradient(circle at 2% 12%, transparent 0 343px, var(--dn-wave-trace-soft) 344px 345px, transparent 346px),
+    radial-gradient(circle at 101% 31%, transparent 0 240px, var(--dn-wave-trace) 241px 242px, transparent 243px),
+    radial-gradient(circle at 103% 31%, transparent 0 365px, var(--dn-wave-trace-soft) 366px 367px, transparent 368px),
+    radial-gradient(circle at 14% 66%, transparent 0 273px, var(--dn-wave-trace-soft) 274px 275px, transparent 276px),
+    radial-gradient(circle at 92% 85%, transparent 0 302px, var(--dn-wave-trace) 303px 304px, transparent 305px),
+    radial-gradient(circle at 85% 85%, transparent 0 423px, var(--dn-wave-trace-soft) 424px 425px, transparent 426px),
+    radial-gradient(ellipse 68% 33% at -8% 14%, var(--dn-wave-glow-a) 0%, transparent 72%),
+    radial-gradient(ellipse 67% 39% at 108% 68%, var(--dn-wave-glow-b) 0%, transparent 75%),
+    linear-gradient(160deg,var(--dn-wave-base-a),var(--dn-wave-base-b) 60%,var(--dn-wave-base-a))!important;
+  background-repeat:no-repeat!important;
+}
+/* Reduce visual texture on narrow phones, retaining the same gentle gradient. */
+@media(max-width:740px) {
+  body.dn-proto {
+    --dn-wave-trace:rgba(72,128,189,.043);
+    --dn-wave-trace-soft:rgba(72,128,189,.025);
+  }
+  body.dn-proto[data-site-theme="dark"] {
+    --dn-wave-trace:rgba(166,208,251,.047);
+    --dn-wave-trace-soft:rgba(166,208,251,.022);
+  }
+}
