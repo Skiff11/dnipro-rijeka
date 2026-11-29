@@ -12,8 +12,8 @@
       "published": "2026-06-30T20:23:50+00:00",
       "url": "https://www.youtube.com/watch?v=HUyJ-THks2M"
     },
-    "last_checked": "2026-11-29T23:27:27+00:00",
-    "last_success": "2026-11-29T23:27:27+00:00"
+    "last_checked": "2026-11-29T23:28:13+00:00",
+    "last_success": "2026-11-29T23:28:13+00:00"
   },
   "facebook": {
     "type": "group",
@@ -24,8 +24,8 @@
     "sync_status": "needs_group_url",
     "provider": "SocialCrawl",
     "last_post": null,
-    "last_checked": "2026-11-29T23:27:28+00:00",
+    "last_checked": "2026-11-29T23:28:13+00:00",
     "last_success": null
   },
-  "updated_at": "2026-11-29T23:27:27+00:00"
+  "updated_at": "2026-11-29T23:28:13+00:00"
 }
