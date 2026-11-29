@@ -20,8 +20,12 @@
     "url": "https://www.facebook.com/share/g/1DWaWAJCNk/",
     "page_url": null,
     "posts": [],
-    "automated_feed_supported": false,
-    "sync_status": "needs_api_key"
+    "automated_feed_supported": true,
+    "sync_status": "needs_api_key",
+    "provider": "SocialCrawl",
+    "last_post": null,
+    "last_checked": null,
+    "last_success": null
   },
   "updated_at": "2026-11-29T23:17:45+00:00"
 }
