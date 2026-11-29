@@ -62,7 +62,10 @@ def post_from_item(item: object) -> dict | None:
     if not isinstance(item, dict):
         return None
     post = item.get("post") or item
-    if not isinstance(post, dict) or post.get("flags", {}).get("deleted") is True:
+    if not isinstance(post, dict):
+        return None
+    flags = post.get("flags") or {}
+    if isinstance(flags, dict) and flags.get("deleted") is True:
         return None
     url = facebook_post_url(post.get("url") or post.get("postUrl"))
     if not url:
