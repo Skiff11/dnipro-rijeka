@@ -93,7 +93,7 @@ function renderFacebook(lang){
  if(meta.childNodes.length)article.append(meta);
  if(typeof post.text==='string'&&post.text.trim()){
   const p=document.createElement('p');p.className='dn-social-fb-post-text';
-  const full=post.text.trim();p.textContent=full.length>750?full.slice(0,750).trimEnd()+'…':full;
+  const full=post.text.trim();p.textContent=full.length>370?full.slice(0,370).trimEnd()+'…':full;
   article.append(p);
  }
  if(typeof post.image_url==='string'&&/^https:\/\//.test(post.image_url)){
