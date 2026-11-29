@@ -6,6 +6,11 @@ const footer=root?.querySelector(':scope > footer.footer');
 if(!root||!footer||footer.querySelector('#dn-social-feed'))return;
 const facebookUrl='https://www.facebook.com/share/g/1DWaWAJCNk/';
 const youtubeUrl='https://www.youtube.com/@UKPDDnjiproRijeka';
+const facebookMessages={
+ uk:{last:'Останній допис групи',cached:'Останній доступний допис',empty:'Найновіші публікації можна переглянути у Facebook. Автоматичне завантаження дописів поки не підключене.',unavailable:'Зараз не вдається завантажити публікації групи. Перегляньте їх у Facebook.',read:'Переглянути допис ↗',date:'Опубліковано',source:'Із відкритої Facebook-групи'},
+ hr:{last:'Najnovija objava grupe',cached:'Posljednja dostupna objava',empty:'Najnovije objave dostupne su na Facebooku. Automatsko učitavanje još nije povezano.',unavailable:'Objave grupe trenutačno nisu dostupne. Pogledajte ih na Facebooku.',read:'Otvori objavu ↗',date:'Objavljeno',source:'Iz javne Facebook grupe'},
+ en:{last:'Latest group post',cached:'Most recently available post',empty:'Recent posts are available in Facebook. Automatic group feed access has not been connected yet.',unavailable:'Group updates are temporarily unavailable. View them on Facebook.',read:'View post ↗',date:'Published',source:'From the public Facebook group'}
+};
 const translations={
  uk:{eyebrow:'ЗАЛИШАЙМОСЯ НА ЗВ’ЯЗКУ',head:'Ми в соцмережах',facebook:'Facebook · спільнота',youtube:'YouTube · канал',group:'Спільнота «Дніпро» — Рієка',groupIntro:'Спільнота української культури в Рієці. Події, новини й спілкування — у нашій Facebook-групі.',groupType:'Група у Facebook',viewGroup:'Переглянути групу ↗',fbOpen:'Відкрити Facebook ↗',youtubeOpen:'Перейти на YouTube ↗',latest:'Останнє відео',waiting:'Очікуємо першого автоматичного оновлення з YouTube.',missing:'Останнє відео поки не вдалося отримати. Відкрийте канал, щоб побачити нові публікації.',updated:'Оновлено',play:'Відтворити останнє відео',pageFeed:'Публікації Facebook'},
  hr:{eyebrow:'OSTANIMO U KONTAKTU',head:'Pratite nas',facebook:'Facebook · zajednica',youtube:'YouTube · kanal',group:'Zajednica „Dnjipro” — Rijeka',groupIntro:'Zajednica ukrajinske kulture u Rijeci. Događanja, novosti i razgovori nalaze se u našoj Facebook grupi.',groupType:'Facebook grupa',viewGroup:'Pogledaj grupu ↗',fbOpen:'Otvori Facebook ↗',youtubeOpen:'Posjeti YouTube ↗',latest:'Najnoviji video',waiting:'Čekamo prvu automatsku sinkronizaciju s YouTubeom.',missing:'Najnoviji video trenutačno nije dostupan. Otvorite kanal za nove objave.',updated:'Ažurirano',play:'Pokreni najnoviji video',pageFeed:'Objave na Facebooku'},
@@ -30,6 +35,7 @@ hub.innerHTML=`
      <p class="dn-social-fb-intro" data-dn-social="groupIntro"></p>
      <a class="dn-social-fb-button" href="${facebookUrl}" target="_blank" rel="noopener noreferrer" data-dn-social="viewGroup"></a>
     </div>
+    <div class="dn-social-fb-latest" aria-live="polite"></div>
    </div>
   </article>
   <article class="dn-social-card dn-social-card--yt">
@@ -53,10 +59,54 @@ function emptyMessage(parent,message){
  const symbol=document.createElement('div');symbol.textContent='◌';symbol.setAttribute('aria-hidden','true');symbol.style.fontSize='33px';
  const p=document.createElement('div');p.textContent=message;empty.append(symbol,p);parent.append(empty);
 }
+function renderFacebook(lang){
+ const container=hub.querySelector('.dn-social-fb-latest');
+ if(!container)return;
+ const t=facebookMessages[lang],group=data?.facebook||{},post=group.last_post;
+ container.replaceChildren();
+ const heading=document.createElement('div');heading.className='dn-social-fb-latest-heading';
+ const title=document.createElement('strong');title.textContent=post?(group.sync_status==='ok'?t.last:t.cached):t.last;
+ const origin=document.createElement('span');origin.textContent=t.source;
+ heading.append(title,origin);container.append(heading);
+ const validLink=post&&typeof post.url==='string'&&/^https:\/\/(?:[a-z0-9-]+\.)?facebook\.com\//i.test(post.url);
+ if(!validLink){
+  const empty=document.createElement('div');empty.className='dn-social-fb-empty';
+  const p=document.createElement('p');p.textContent=group.sync_status==='unavailable'||group.sync_status==='no_visible_posts'?t.unavailable:t.empty;
+  empty.append(p);container.append(empty);return;
+ }
+ const article=document.createElement('div');article.className='dn-social-fb-post';
+ const meta=document.createElement('div');meta.className='dn-social-fb-post-meta';
+ if(post.author_name&&typeof post.author_name==='string'&&!/^user_[a-z0-9]+$/i.test(post.author_name)){
+  const author=document.createElement('strong');author.textContent=post.author_name;meta.append(author);
+ }
+ const rawDate=typeof post.published_at==='string'?Date.parse(post.published_at):NaN;
+ if(Number.isFinite(rawDate)){
+  const time=document.createElement('time');time.dateTime=post.published_at;
+  time.textContent=t.date+': '+new Date(rawDate).toLocaleDateString(lang==='uk'?'uk-UA':lang==='hr'?'hr-HR':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+  meta.append(time);
+ }
+ if(meta.childNodes.length)article.append(meta);
+ if(typeof post.text==='string'&&post.text.trim()){
+  const p=document.createElement('p');p.className='dn-social-fb-post-text';
+  const full=post.text.trim();p.textContent=full.length>750?full.slice(0,750).trimEnd()+'…':full;
+  article.append(p);
+ }
+ if(typeof post.image_url==='string'&&/^https:\/\//.test(post.image_url)){
+  const media=document.createElement('a');media.className='dn-social-fb-post-media';
+  media.href=post.url;media.target='_blank';media.rel='noopener noreferrer';media.setAttribute('aria-label',t.read);
+  const img=document.createElement('img');img.src=post.image_url;img.loading='lazy';img.alt='';
+  img.addEventListener('error',()=>media.remove(),{once:true});
+  media.append(img);article.append(media);
+ }
+ const open=document.createElement('a');open.className='dn-social-fb-post-link';
+ open.href=post.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent=t.read;
+ article.append(open);container.append(article);
+}
 function render(){
  const l=language(),t=translations[l];
  hub.querySelectorAll('[data-dn-social]').forEach(el=>{const k=el.dataset.dnSocial;if(t[k])el.textContent=t[k]});
  hub.setAttribute('aria-label',t.head);
+ renderFacebook(l);
  const title=hub.querySelector('.dn-social-yt-title'),brand=hub.querySelector('.dn-social-yt-brand');
  if(data?.youtube?.channel_title)title.textContent=data.youtube.channel_title;
  if(data?.youtube?.avatar_url && /^https:\/\//.test(data.youtube.avatar_url) && !brand.querySelector('img')){
