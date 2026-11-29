@@ -143,7 +143,7 @@ def resolve_share_url(url: str) -> str | None:
                 return destination
             # Some public group share links perform a meta-refresh.
             body = response.read(250000).decode("utf-8", "replace")
-            match = re.search(r"https?://(?:www\\.)?facebook\\.com/groups/[A-Za-z0-9._-]+", body)
+            match = re.search(r"https?://(?:www\.)?facebook\.com/groups/[A-Za-z0-9._-]+", body)
             if match:
                 return canonical_group_url(match.group(0))
     except (OSError, ValueError):
