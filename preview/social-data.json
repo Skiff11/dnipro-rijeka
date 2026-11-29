@@ -12,15 +12,16 @@
       "published": "2026-06-30T20:23:50+00:00",
       "url": "https://www.youtube.com/watch?v=HUyJ-THks2M"
     },
-    "last_checked": "2026-11-29T23:17:18+00:00",
-    "last_success": "2026-11-29T23:17:18+00:00"
+    "last_checked": "2026-11-29T23:17:45+00:00",
+    "last_success": "2026-11-29T23:17:45+00:00"
   },
   "facebook": {
     "type": "group",
     "url": "https://www.facebook.com/share/g/1DWaWAJCNk/",
     "page_url": null,
     "posts": [],
-    "automated_feed_supported": false
+    "automated_feed_supported": false,
+    "sync_status": "needs_api_key"
   },
-  "updated_at": "2026-11-29T23:17:18+00:00"
+  "updated_at": "2026-11-29T23:17:45+00:00"
 }
