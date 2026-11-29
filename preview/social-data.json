@@ -3,12 +3,17 @@
   "youtube": {
     "handle": "UKPDDnjiproRijeka",
     "channel_url": "https://www.youtube.com/@UKPDDnjiproRijeka",
-    "channel_id": null,
-    "channel_title": "Дніпро — Рієка",
-    "avatar_url": null,
-    "video": null,
-    "last_checked": null,
-    "last_success": null
+    "channel_id": "UCkAsW-ih_x0stXntjuBQrYw",
+    "channel_title": "UKPD \"Dnjipro\"- Rijeka",
+    "avatar_url": "https://yt3.googleusercontent.com/qDlSrGGyu6EZ1q-2MLR_dzwDuHXTYbKbUythhtiPiSH76jAbwH_zUA9QRXZDq5YNsRMenhdO=s900-c-k-c0x00ffffff-no-rj",
+    "video": {
+      "id": "HUyJ-THks2M",
+      "title": "Відкриття X українського фесту пісні музики танцю і художнього мистецтва 18.06.26.Ловран УКПТ Дніпро",
+      "published": "2026-06-30T20:23:50+00:00",
+      "url": "https://www.youtube.com/watch?v=HUyJ-THks2M"
+    },
+    "last_checked": "2026-11-29T23:07:50+00:00",
+    "last_success": "2026-11-29T23:07:50+00:00"
   },
   "facebook": {
     "type": "group",
@@ -17,5 +22,5 @@
     "posts": [],
     "automated_feed_supported": false
   },
-  "updated_at": null
+  "updated_at": "2026-11-29T23:07:50+00:00"
 }
