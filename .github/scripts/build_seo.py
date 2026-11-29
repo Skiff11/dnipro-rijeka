@@ -33,9 +33,8 @@ text, extracted = pattern.subn(externalize, text)
 if 'data:image/' in text.lower():
     raise RuntimeError('One or more embedded images were not converted; stopping to prevent a partial deployment')
 
-seo_title = 'Дніпро Рієка — українська культурна спільнота в Хорватії'
-seo_description = ('Дніпро Рієка («Дніпро» — Рієка, Dnjipro Rijeka) — українське культурно-просвітнє товариство '
-                   'в Рієці, Хорватія. Історія, учасники, концерти та події.')
+seo_title = '«Дніпро» — Рієка | Українське культурне товариство в Хорватії'
+seo_description = 'Українське культурно-просвітнє товариство «Дніпро» — Рієка в Хорватії. Історія організації, учасники, концерти, культурні події та українські традиції.'
 
 text, title_changes = re.subn(r'<title>.*?</title>', '<title>' + html.escape(seo_title) + '</title>',
                               text, count=1, flags=re.S | re.I)
@@ -48,7 +47,7 @@ if title_changes != 1 or description_changes != 1:
 # Keep the Open Graph metadata consistent whenever the editor build regenerates HTML.
 # Do not erase existing favicon, branding, structured data or custom SEO snippets.
 for prop, value in [('og:title', seo_title), ('og:description', seo_description),
-                    ('og:site_name', 'Дніпро Рієка')]:
+                    ('og:site_name', '«Дніпро» — Рієка')]:
     meta_pattern = r'(<meta\s+property="' + re.escape(prop) + r'"\s+content=")[^"]*(")'
     text, _ = re.subn(meta_pattern,
                      lambda m: m.group(1) + html.escape(value, quote=True) + m.group(2),
@@ -94,6 +93,27 @@ if 'rel="canonical"' not in text:
     if '<head>' not in text:
         raise RuntimeError('Missing HTML head')
     text = text.replace('<head>', '<head>\n' + seo_head + '\n', 1)
+
+
+# Keep the actual organization crest discoverable, including after editor exports.
+# Google Search results can use the rel=icon URL when the site is eligible.
+search_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="/dnipro-rijeka/favicon.png">'
+if 'href="/dnipro-rijeka/favicon.png"' not in text:
+    text = text.replace('<head>', '<head>\\n' + search_favicon + '\\n', 1)
+
+# WebSite identity is useful to other crawlers. Google's automatic site-name
+# system does not support separate subdirectory names on shared GitHub Pages hosts.
+website_info = {
+    '@context': 'https://schema.org', '@type': 'WebSite',
+    'name': '«Дніпро» — Рієка',
+    'alternateName': ['Дніпро Рієка', 'Дніпро-Рієка', 'Dnipro Rijeka', 'Dnjipro Rijeka'],
+    'url': base_url, 'inLanguage': ['uk', 'hr', 'en'],
+}
+if 'id="dn-website-identity"' not in text:
+    identity = '<script id="dn-website-identity" type="application/ld+json">' + json.dumps(
+        website_info, ensure_ascii=False, separators=(',', ':')
+    ).replace('</', '<\\/') + '</script>'
+    text = text.replace('<head>', '<head>\\n' + identity + '\\n', 1)
 
 if len(text.encode('utf-8')) >= 2_000_000:
     raise RuntimeError('Optimized HTML is still >= 2 MB; refusing to publish')
