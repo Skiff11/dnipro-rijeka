@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 JSON_FILE = ROOT / "preview" / "social-data.json"
-DEFAULT_GROUP_URL = "https://www.facebook.com/share/g/1DWaWAJCNk/"
+DEFAULT_GROUP_URL = "https://www.facebook.com/groups/611586899868948/"
 API = "https://www.socialcrawl.dev/v1/facebook/group/posts"
 
 
@@ -152,8 +152,13 @@ def resolve_share_url(url: str) -> str | None:
 
 
 def fetch_socialcrawl(api_key: str, group_url: str) -> list:
+    # Numeric group_id is accepted directly by SocialCrawl and avoids
+    # ambiguous share links. One request = one public feed page.
+    canonical = canonical_group_url(group_url)
+    group_key = canonical.rstrip("/").rsplit("/", 1)[-1] if canonical else ""
     params = urllib.parse.urlencode({
-        "url": group_url, "sort_by": "CHRONOLOGICAL", "max_pages": "1"
+        **({"group_id": group_key} if group_key.isdigit() else {"url": group_url}),
+        "sort_by": "CHRONOLOGICAL"
     })
     request_id = str(uuid.uuid4())
     endpoint = API + "?" + params
@@ -205,7 +210,7 @@ def main() -> int:
         assert chosen["published_at"] == "2026-11-30T10:00:00Z"
         assert not facebook_post_url("https://example.com/invalid")
         assert canonical_group_url("https://www.facebook.com/groups/2204685680") == "https://www.facebook.com/groups/2204685680/"
-        assert canonical_group_url(DEFAULT_GROUP_URL) is None
+        assert canonical_group_url(DEFAULT_GROUP_URL) == DEFAULT_GROUP_URL
         print("Facebook parser self-test passed.")
         return 0
 
