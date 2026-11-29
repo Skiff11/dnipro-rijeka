@@ -1,0 +1,37 @@
+name: Refresh preview social cards
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/social-sync.yml
+      - .github/scripts/social_sync.py
+permissions:
+  contents: write
+jobs:
+  refresh-social-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          ref: main
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update public YouTube data
+        run: python .github/scripts/social_sync.py
+      - name: Commit only refreshed social snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview/social-data.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh preview latest YouTube upload"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
