@@ -12,8 +12,8 @@
       "published": "2026-06-30T20:23:50+00:00",
       "url": "https://www.youtube.com/watch?v=HUyJ-THks2M"
     },
-    "last_checked": "2026-11-29T23:07:50+00:00",
-    "last_success": "2026-11-29T23:07:50+00:00"
+    "last_checked": "2026-11-29T23:17:18+00:00",
+    "last_success": "2026-11-29T23:17:18+00:00"
   },
   "facebook": {
     "type": "group",
@@ -22,5 +22,5 @@
     "posts": [],
     "automated_feed_supported": false
   },
-  "updated_at": "2026-11-29T23:07:50+00:00"
+  "updated_at": "2026-11-29T23:17:18+00:00"
 }
