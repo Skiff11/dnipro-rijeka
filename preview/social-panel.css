@@ -218,3 +218,66 @@ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-empty p{
 @media(prefers-reduced-motion:reduce){
  body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link{transition:none!important}
 }
+
+/* v28: compact Facebook profile with the exact same glass action as YouTube. */
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-grid{
+ align-items:start!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--fb{
+ align-self:start!important;height:auto!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover{
+ min-height:108px!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover-symbol{
+ font-size:100px!important;right:14%!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile-info{
+ padding:40px 20px 0!important;flex:0 0 auto!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-avatar{
+ top:-34px!important;left:20px!important;width:68px!important;height:68px!important;
+ border-radius:19px!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-group-title{
+ margin:6px 0 6px!important;font-size:19px!important;letter-spacing:-.025em!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-intro{
+ font-size:12px!important;line-height:1.5!important;margin:0!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{
+ padding:0 20px!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-hint{
+ margin:12px 0 0!important;padding:11px 13px!important;
+ border:1px solid var(--p-line,rgba(190,214,243,.2))!important;
+ border-radius:12px;background:color-mix(in srgb,var(--p-card,#203553) 70%,transparent);
+ color:var(--p-muted,#aebfda)!important;
+ font-size:12px!important;line-height:1.5!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{
+ padding:14px 20px 20px;
+ display:flex;align-items:center;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link{
+ box-sizing:border-box!important;width:max-content!important;min-height:42px!important;
+ padding:11px 15px!important;border-radius:999px!important;
+ background:color-mix(in srgb,var(--p-blue,#437bb7) 22%,transparent)!important;
+ box-shadow:none!important;
+ border:1px solid var(--p-line,rgba(255,255,255,.2))!important;
+ color:var(--p-ink,#fff)!important;
+ font-size:13px!important;font-weight:800!important;text-decoration:none!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link:hover{
+ transform:translateY(-2px)!important;
+ background:color-mix(in srgb,var(--p-blue,#437bb7) 32%,transparent)!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post{
+ margin:14px 0 0!important;
+}
+@media(max-width:740px){
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover{min-height:103px!important}
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile-info{padding:40px 18px 0!important}
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{padding:0 18px!important}
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{padding:13px 18px 18px}
+}
