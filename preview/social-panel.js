@@ -33,9 +33,11 @@ hub.innerHTML=`
      <span class="dn-social-fb-type" data-dn-social="groupType"></span>
      <h3 class="dn-social-fb-group-title" data-dn-social="group"></h3>
      <p class="dn-social-fb-intro" data-dn-social="groupIntro"></p>
-     <a class="dn-social-fb-button" href="${facebookUrl}" target="_blank" rel="noopener noreferrer" data-dn-social="viewGroup"></a>
     </div>
     <div class="dn-social-fb-latest" aria-live="polite"></div>
+    <div class="dn-social-fb-footer">
+     <a class="dn-social-link dn-social-fb-link" href="${facebookUrl}" target="_blank" rel="noopener noreferrer" data-dn-social="viewGroup"></a>
+    </div>
    </div>
   </article>
   <article class="dn-social-card dn-social-card--yt">
@@ -64,16 +66,19 @@ function renderFacebook(lang){
  if(!container)return;
  const t=facebookMessages[lang],group=data?.facebook||{},post=group.last_post;
  container.replaceChildren();
- const heading=document.createElement('div');heading.className='dn-social-fb-latest-heading';
- const title=document.createElement('strong');title.textContent=post?(group.sync_status==='ok'?t.last:t.cached):t.last;
- const origin=document.createElement('span');origin.textContent=t.source;
- heading.append(title,origin);container.append(heading);
  const validLink=post&&typeof post.url==='string'&&/^https:\/\/(?:[a-z0-9-]+\.)?facebook\.com\//i.test(post.url);
  if(!validLink){
-  const empty=document.createElement('div');empty.className='dn-social-fb-empty';
-  const p=document.createElement('p');p.textContent=group.sync_status==='unavailable'||group.sync_status==='no_visible_posts'?t.unavailable:t.empty;
-  empty.append(p);container.append(empty);return;
+  // A short, informative fallback, not a fake post or an oversized error box.
+  const subtitle=document.createElement('p');subtitle.className='dn-social-fb-hint';
+  subtitle.textContent=({uk:'Оголошення, зустрічі та нові дописи — у нашій Facebook-групі.',
+    hr:'Najave, susreti i nove objave dostupni su u našoj Facebook grupi.',
+    en:'Announcements, events and new posts are available in our Facebook group.'})[lang];
+  container.append(subtitle);return;
  }
+ const heading=document.createElement('div');heading.className='dn-social-fb-latest-heading';
+ const title=document.createElement('strong');title.textContent=group.sync_status==='ok'?t.last:t.cached;
+ const origin=document.createElement('span');origin.textContent=t.source;
+ heading.append(title,origin);container.append(heading);
  const article=document.createElement('div');article.className='dn-social-fb-post';
  const meta=document.createElement('div');meta.className='dn-social-fb-post-meta';
  if(post.author_name&&typeof post.author_name==='string'&&!/^user_[a-z0-9]+$/i.test(post.author_name)){
