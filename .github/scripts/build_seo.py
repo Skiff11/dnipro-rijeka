@@ -49,7 +49,7 @@ if title_changes != 1 or description_changes != 1:
 # Do not erase existing favicon, branding, structured data or custom SEO snippets.
 for prop, value in [('og:title', seo_title), ('og:description', seo_description),
                     ('og:site_name', 'Дніпро Рієка')]:
-    meta_pattern = r'(<meta\\s+property="' + re.escape(prop) + r'"\\s+content=")[^"]*(")'
+    meta_pattern = r'(<meta\s+property="' + re.escape(prop) + r'"\s+content=")[^"]*(")'
     text, _ = re.subn(meta_pattern,
                      lambda m: m.group(1) + html.escape(value, quote=True) + m.group(2),
                      text, count=1, flags=re.I)
