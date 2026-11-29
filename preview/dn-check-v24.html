@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дніпро — Рієка · Проверка публикации</title>
+<style>html{color-scheme:dark}body{font:16px system-ui,sans-serif;background:#101e33;color:#eef5ff;max-width:720px;padding:25px;margin:28px auto;line-height:1.6}h1{font-size:26px}section{background:#192e4b;border:1px solid #40648b;border-radius:17px;padding:20px;margin:15px 0}strong{color:#f6cf7d}code{overflow-wrap:anywhere;color:#9dd6f5}a{color:#9dd6f5}button{border:0;background:#3573b4;border-radius:12px;padding:12px 16px;color:white;font-weight:700}</style></head>
+<body>
+<h1>Проверка обновлений пробника</h1>
+<section><strong>Проверочная страница v24 успешно загружена.</strong><p>Если эта страница открывается на домене <code>skiff11.github.io</code>, GitHub Pages уже опубликовал этот новый файл.</p></section>
+<section id="test">Проверяю файлы сайта…</section>
+<p><button onclick="location.reload()">Проверить повторно</button> <a href="./?reload=v24">Открыть пробник</a></p>
+<script>
+(async()=>{
+ const el=document.getElementById('test');
+ try{
+  const stamp='dn-diagnostic-v24-20261130';
+  const r=await fetch('./index.html?'+stamp,{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const html=await r.text();
+  const marker=html.includes('SOURCE HEADER NORMALIZATION - v23');
+  const js=html.includes('./app.js?v=20261130v23');
+  const css=html.includes('./design.css?v=20261130v23');
+  el.innerHTML='<b>Проверка опубликованного index.html</b><p>Исправленная разметка v23: <strong>'+ (marker?'найдена':'НЕ НАЙДЕНА')+'</strong></p><p>Новый JavaScript v23: <strong>'+(js?'найден':'НЕ НАЙДЕН')+'</strong></p><p>Новый CSS v23: <strong>'+(css?'найден':'НЕ НАЙДЕН')+'</strong></p><p>Ответ сервера: '+r.status+'; размер: '+html.length+' символов.</p>';
+ }catch(err){el.textContent='Ошибка загрузки index.html: '+err.message;}
+})();
+</script></body></html>
