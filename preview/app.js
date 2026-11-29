@@ -54,14 +54,20 @@ header.appendChild(tabs);
 // Independent glass controls: the original site's language widget moves itself
 // back to <body>, so trigger its existing buttons instead of relocating it.
 const settings=document.createElement('div');settings.className='dn-proto-settings';
-settings.innerHTML=`<button type="button" class="dn-proto-home" aria-label="На головну" title="На головну" data-proto-home="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6.5h5V20"/></svg></button><details class="dn-proto-language"<summary aria-label="Мова сайту"><span data-proto-lang-label>🌐 UA</span></summary><div class="dn-proto-language-pop" role="group" aria-label="Виберіть мову"><button type="button" data-proto-lang="uk">🇺🇦 Українська</button><button type="button" data-proto-lang="hr">🇭🇷 Hrvatski</button><button type="button" data-proto-lang="en">🇬🇧 English</button></div></details><button type="button" class="dn-proto-theme" aria-label="Перемкнути тему">☾</button>`;
+settings.innerHTML=`<button type="button" class="dn-proto-home" aria-label="На головну" title="На головну" data-proto-home="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6.5h5V20"/></svg></button><div class="dn-proto-language"><button type="button" class="dn-proto-language-trigger" aria-label="Мова сайту" aria-haspopup="true" aria-expanded="false"><span data-proto-lang-label><img class="dn-lang-flag" src="https://flagcdn.com/24x18/ua.png" width="24" height="18" alt="" aria-hidden="true"><span>UA</span></span></button><div class="dn-proto-language-pop" role="group" aria-label="Виберіть мову"><button type="button" data-proto-lang="uk"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/ua.png" width="24" height="18" alt="" aria-hidden="true"> Українська</button><button type="button" data-proto-lang="hr"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/hr.png" width="24" height="18" alt="" aria-hidden="true"> Hrvatski</button><button type="button" data-proto-lang="en"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/gb.png" width="24" height="18" alt="" aria-hidden="true"> English</button></div></div><button type="button" class="dn-proto-theme" aria-label="Перемкнути тему">☾</button>`;
 header.querySelector('.nav')?.appendChild(settings);
+const languageControl=settings.querySelector('.dn-proto-language');
+const languageTrigger=settings.querySelector('.dn-proto-language-trigger');
+function closeLanguageMenu(){languageControl.classList.remove('is-open');languageTrigger.setAttribute('aria-expanded','false');}
 settings.addEventListener('click',e=>{
+ if(e.target.closest('.dn-proto-language-trigger')){
+  const isOpen=languageControl.classList.toggle('is-open');languageTrigger.setAttribute('aria-expanded',String(isOpen));return;
+ }
  if(e.target.closest('.dn-proto-home')){go('top');return;}
  const b=e.target.closest('[data-proto-lang]');
  if(b){
   const lang=b.dataset.protoLang;
-  settings.querySelector('details').open=false;
+  closeLanguageMenu();
   const existing=document.querySelector('#dnNativeLanguageMenu [data-dn-native-lang="'+lang+'"]');
   if(existing)existing.click();
   else {try{localStorage.setItem('dnLanguageSelected',lang)}catch(_){}}
@@ -77,7 +83,8 @@ settings.addEventListener('click',e=>{
   requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>3)window.scrollTo({top:y,behavior:'instant'});});
  }
 });
-document.addEventListener('click',e=>{if(!settings.contains(e.target))settings.querySelector('details').open=false},true);
+document.addEventListener('click',e=>{if(!settings.contains(e.target))closeLanguageMenu()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLanguageMenu()});
 const updateThemeLabel=()=>{const b=settings.querySelector('.dn-proto-theme');if(!b)return;
  const dark=document.body.dataset.siteTheme==='dark';
  b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?'Перемкнути на світлу тему':'Перемкнути на темну тему');
@@ -89,7 +96,7 @@ const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
- const l=settings.querySelector('[data-proto-lang-label]');if(l)l.textContent='🌐 '+lang.toUpperCase();
+ const l=settings.querySelector('[data-proto-lang-label]');if(l)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+lang.toUpperCase()+'</span>';
  const home=settings.querySelector('.dn-proto-home');if(home){const title=({uk:'На головну',hr:'Na početnu',en:'Back to home'})[lang];home.setAttribute('aria-label',title);home.setAttribute('title',title);}
  tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
  document.querySelectorAll('[data-proto-text]').forEach(el=>{const key=el.dataset.protoText;if(data[key])el.textContent=data[key]});
