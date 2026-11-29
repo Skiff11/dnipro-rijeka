@@ -1,0 +1,133 @@
+/* DNIPRO RIJEKA · public-site visual system v11 · 2026-11-29
+   Scoped to publicSite. No editor controls, no duplicate scroll overlays. */
+:root{--dn-ease:cubic-bezier(.22,1,.36,1)}
+body[data-site-theme="dark"]{--paper:#0d1624;--ink:#edf3fc;--muted:#b7c7d9;--surface:#19283d;--surface-alt:#122035;--surface-line:#344963;--dn-polish-card:#1a2b40;--dn-polish-border:rgba(202,222,245,.14);--dn-polish-muted:#afc0d1;--dn-polish-shadow:0 14px 36px rgba(0,5,20,.22);color-scheme:dark}
+body[data-site-theme="light"]{--paper:#f5f8fc;--ink:#172942;--muted:#566a82;--surface:#fff;--surface-alt:#eef3f8;--surface-line:#dee7f0;--dn-polish-card:#fff;--dn-polish-border:rgba(47,76,107,.12);--dn-polish-muted:#536880;--dn-polish-shadow:0 12px 32px rgba(28,48,82,.075);color-scheme:light}
+html,body{scrollbar-gutter:stable;scroll-behavior:smooth}
+body{background:var(--paper)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#publicSite{background:var(--paper);color:var(--ink);isolation:isolate;min-width:0}
+#publicSite>main{background:var(--paper)!important;background-image:none!important}
+#publicSite .site-header{position:sticky!important;top:0!important;z-index:500!important;background:rgba(10,23,42,.96)!important;border-bottom:1px solid rgba(220,234,255,.12)!important;box-shadow:0 8px 28px rgba(0,0,0,.08);isolation:isolate}
+#publicSite .nav{min-height:76px}
+#publicSite .brand{letter-spacing:-.02em}
+#publicSite .navlinks a{border-radius:12px;transition:background-color .22s ease,color .22s ease}
+#publicSite .navlinks a:hover{background:rgba(255,255,255,.08)}
+#publicSite .nav-cta,#publicSite .btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 15px rgba(0,0,0,.12);transition:background-color .2s ease,box-shadow .2s ease,transform .2s var(--dn-ease)}
+#publicSite .nav-cta:active,#publicSite .btn:active{transform:scale(.975)}
+#publicSite .mobile-menu{border:1px solid rgba(240,248,255,.28);border-radius:16px;background:rgba(244,249,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.17)}
+#publicSite .navlinks.is-open{background:rgba(17,33,55,.98)!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:18px!important;box-shadow:0 16px 35px rgba(0,0,0,.22)}
+/* One consistent family of subpage hero panels, derived from the foundation screenshot. */
+#publicSite [data-subpage="true"]{background:var(--paper)!important;min-width:0;max-width:100%;color:var(--ink)}
+#publicSite :is(.dn-review-shell,.dn-team-shell,.dn-history-shell,.dn-foundation-wrap){width:min(1180px,calc(100% - 32px))!important;margin:0 auto!important;max-width:100%;box-sizing:border-box;padding:24px 0 76px!important}
+#publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin:0 0 28px!important;min-height:305px!important;
+  padding:clamp(30px,5vw,70px)!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
+  border-radius:32px!important;color:#f5f8ff!important;
+  background:radial-gradient(ellipse at 100% 100%,rgba(46,107,141,.38),transparent 52%),linear-gradient(116deg,#111f35 2%,#1c3d5b 100%)!important;
+  border:1px solid rgba(193,220,247,.11)!important;box-shadow:0 18px 42px rgba(6,20,42,.14)!important;
+}
+#publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero)::after{content:""!important;position:absolute!important;z-index:0!important;top:-44%;left:8%;width:110%;height:170%;border-radius:50%;border:1px solid rgba(244,202,112,.15);box-shadow:0 0 0 95px rgba(241,203,116,.015);pointer-events:none!important;background:none!important;transform:none!important}
+#publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero)>:not(.dn-review-banner-art):not(.dn-team-banner-art):not(.dn-history-banner-art):not(.dn-foundation-art){position:relative;z-index:1;max-width:900px}
+#publicSite :is(.dn-review-banner-art,.dn-team-banner-art,.dn-history-banner-art,.dn-foundation-art){position:absolute!important;z-index:0!important;right:2%!important;bottom:-5%!important;top:auto!important;left:auto!important;opacity:.12!important;pointer-events:none!important;filter:none!important}
+#publicSite :is(.dn-review-kicker,.dn-team-kicker,.dn-history-kicker,.dn-foundation-topline){color:#f2cb70!important;text-transform:uppercase!important;font-size:clamp(12px,1.5vw,15px)!important;font-weight:750!important;letter-spacing:.14em!important;line-height:1.5!important;margin:0 0 22px!important}
+#publicSite :is(.dn-review-heading,.dn-team-heading,.dn-history-heading,.dn-foundation-title){color:#f8fbff!important;font-size:clamp(35px,4.8vw,68px)!important;font-weight:800!important;line-height:1.08!important;letter-spacing:-.045em!important;margin:0 0 18px!important;overflow-wrap:normal!important;word-break:normal!important;text-wrap:balance}
+#publicSite :is(.dn-review-standfirst,.dn-team-standfirst,.dn-history-standfirst,.dn-foundation-lead){color:#dce8f7!important;font-size:clamp(17px,2vw,22px)!important;line-height:1.48!important;letter-spacing:0!important;margin:0 0 10px!important;max-width:780px!important;opacity:1!important}
+#publicSite :is(.dn-review-description,.dn-team-description,.dn-history-description){max-width:760px;line-height:1.7!important;color:#c6d5e6!important;font-size:clamp(14px,1.7vw,17px)!important;opacity:1!important}
+#publicSite :is(.dn-review-actions,.dn-team-actions,.dn-history-actions){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px!important}
+/* Glass pill CTA surfaces; lightly translucent, strong contrast in both themes. */
+#publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back){
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:50px!important;max-width:100%!important;
+  padding:12px 24px!important;border-radius:999px!important;
+  color:#f8fbff!important;background:rgba(238,246,255,.13)!important;
+  border:1px solid rgba(246,250,255,.29)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 8px 20px rgba(2,10,25,.12)!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  text-decoration:none!important;font-weight:700!important;font-size:15px!important;white-space:normal!important;
+  transition:transform .22s var(--dn-ease),background-color .22s ease,box-shadow .22s ease!important;
+}
+#publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back):hover{background:rgba(240,249,255,.23)!important;transform:translateY(-2px)!important}
+#publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back):active{transform:scale(.97)!important}
+#publicSite :is(.dn-review-back-label,.dn-team-back-label,.dn-history-back-label,.dn-foundation-back span){color:#fff!important;opacity:1!important}
+#publicSite :is(.dn-review-count,.dn-team-count,.dn-history-count){color:#f4cd79!important;border-color:rgba(240,202,114,.27)!important}
+/* Unified card materials and typography on all subpages. */
+#publicSite :is(.dn-review-card,.dn-team-card,.dn-history-card){
+  min-width:0!important;overflow:hidden!important;
+  border-radius:26px!important;padding:clamp(17px,2.2vw,28px)!important;
+  background:var(--dn-polish-card)!important;color:var(--ink)!important;
+  border:1px solid var(--dn-polish-border)!important;box-shadow:var(--dn-polish-shadow)!important;
+  transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease!important;
+  transform:none!important;filter:none!important;
+}
+#publicSite :is(.dn-review-card,.dn-team-card,.dn-history-card):hover{transform:none!important;box-shadow:var(--dn-polish-shadow)!important}
+#publicSite :is(.dn-review-name,.dn-team-name,.dn-history-title){color:var(--ink)!important;letter-spacing:-.025em!important;line-height:1.24!important}
+#publicSite :is(.dn-review-topic,.dn-team-topic,.dn-history-subtitle){color:var(--link-ink)!important}
+#publicSite :is(.dn-review-role,.dn-team-role,.dn-history-source,.dn-history-subtitle,.dn-review-text,.dn-review-long,.dn-team-card>.dn-team-description){color:var(--dn-polish-muted)!important;opacity:1!important;line-height:1.7!important}
+#publicSite :is(.dn-review-photo,.dn-team-photo,.dn-history-symbol img,.dn-chapter-shot img,.dn-history-photo img){border-radius:16px!important;display:block;max-width:100%;}
+#publicSite :is(.dn-review-grid,.dn-team-grid,.dn-history-list){gap:18px!important}
+#publicSite :is(.dn-history-year-heading,.dn-foundation-reading-label){color:var(--link-ink)!important}
+#publicSite .dn-history-list>.dn-history-year-heading{font-size:clamp(24px,3vw,35px)!important;letter-spacing:-.03em!important;margin:22px 0 2px!important}
+#publicSite .dn-history-card .dn-history-meta{max-width:100%;min-width:0}
+#publicSite .dn-chapter-shot,#publicSite .dn-history-symbol{overflow:hidden;border-radius:19px!important}
+#publicSite .dn-chapter-shot img{width:100%;height:auto;object-fit:contain}
+#publicSite .dn-review-more>summary{border-radius:15px!important}
+#publicSite .dn-review-more[open]{overflow:visible}
+/* Long-form foundation page: matching paper panels, preserve three-language wave. */
+#publicSite #page-istoriya-stvorennya .dn-foundation-reading{background:var(--dn-polish-card)!important;color:var(--ink)!important;border:1px solid var(--dn-polish-border)!important;box-shadow:var(--dn-polish-shadow)!important;border-radius:27px!important;margin:0!important;padding:clamp(18px,3vw,42px)!important;max-width:100%!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-article{max-width:100%!important;color:var(--ink)!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-article :is(p,h3,h4,blockquote){color:var(--ink)!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-article p{line-height:1.85!important;font-size:clamp(15px,1.75vw,18px)!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-toolbar{display:none!important}
+/* Main page matches updated typography and polished cards while preserving arrangement. */
+#publicSite :is(#news,#gallery,#events,#about) .card,#publicSite :is(#news,#events) .event{border-radius:24px;border:1px solid var(--dn-polish-border);box-shadow:var(--dn-polish-shadow)}
+#publicSite .card-image img,#publicSite .gallery-grid img{border-radius:inherit;object-fit:cover}
+#publicSite #gallery .gallery-info-card{border-radius:27px!important;padding:clamp(20px,3vw,42px)!important;box-shadow:var(--dn-polish-shadow)!important}
+/* Floating settings — glass with safe mobile compositor behavior. */
+#publicSite .site-theme-toggle,#publicSite .dn-language-button,#publicSite #dnNativeLanguageButton,
+body>.site-theme-toggle,body #dnNativeLanguageButton{border-radius:999px!important;border:1px solid rgba(255,255,255,.32)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 8px 23px rgba(0,0,0,.17)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-weight:750!important;animation:none!important;will-change:auto!important;transform:none!important;translate:none!important;}
+#publicSite .site-theme-toggle:active,#publicSite .dn-language-button:active,#publicSite #dnNativeLanguageButton:active,body>.site-theme-toggle:active,body #dnNativeLanguageButton:active{scale:.97}
+body[data-site-theme="dark"] :is(.site-theme-toggle,#dnNativeLanguageButton){background:rgba(238,194,98,.94)!important;color:#17243a!important}
+body[data-site-theme="light"] :is(.site-theme-toggle,#dnNativeLanguageButton){background:rgba(245,203,107,.96)!important;color:#142338!important}
+/* Prevent hover and press layers being constantly duplicated on touch devices. */
+@media(hover:none),(pointer:coarse){
+ #publicSite [data-hover-effect]:hover,#publicSite .card:hover,#publicSite .dn-review-card:hover,#publicSite .dn-team-card:hover,#publicSite .dn-history-card:hover{transform:none!important;filter:none!important}
+ #publicSite .dn-button-playing,#publicSite [data-scroll-float],#publicSite [data-scroll-parallax],
+ #publicSite .dn-scroll-float,#publicSite .dn-scroll-parallax,#publicSite .dn-lang-scrolling,
+ body .site-theme-toggle.dn-click-effect,body #dnNativeLanguageButton.dn-lang-pressed{animation:none!important;filter:none!important;will-change:auto!important}
+ #publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(210,231,250,.17)!important}
+ #publicSite .site-header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(max-width:680px){
+ html{scrollbar-gutter:auto}
+ #publicSite .site-header{z-index:1000!important}
+ #publicSite .nav{min-height:66px}
+ #publicSite :is(.dn-review-shell,.dn-team-shell,.dn-history-shell,.dn-foundation-wrap){width:calc(100% - 24px)!important;padding:14px 0 58px!important}
+ #publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){min-height:0!important;padding:31px 24px 32px!important;border-radius:26px!important;margin-bottom:20px!important}
+ #publicSite :is(.dn-review-heading,.dn-team-heading,.dn-history-heading,.dn-foundation-title){font-size:clamp(33px,9vw,48px)!important;letter-spacing:-.045em!important;margin-bottom:17px!important;text-wrap:balance}
+ #publicSite :is(.dn-review-standfirst,.dn-team-standfirst,.dn-history-standfirst,.dn-foundation-lead){font-size:17px!important}
+ #publicSite :is(.dn-review-description,.dn-team-description,.dn-history-description){font-size:14px!important;line-height:1.65!important}
+ #publicSite :is(.dn-review-card,.dn-team-card,.dn-history-card){border-radius:21px!important;padding:17px!important}
+ #publicSite :is(.dn-review-card-head,.dn-team-card-head){align-items:flex-start!important;gap:13px!important}
+ #publicSite :is(.dn-review-photo,.dn-team-photo){max-width:min(30vw,108px)!important;flex-shrink:0!important;object-fit:cover}
+ #publicSite .dn-history-list>.dn-history-year-heading{margin-top:18px!important}
+ #publicSite #gallery .gallery-info-card{border-radius:22px!important;padding:22px 18px!important}
+ #publicSite .dn-history-card .dn-history-card-top{grid-template-columns:1fr!important}
+ #publicSite .dn-foundation-reading{padding:19px!important}
+ #publicSite .dn-review-banner-art,#publicSite .dn-team-banner-art,#publicSite .dn-history-banner-art{opacity:.08!important}
+}
+@media(max-width:380px){#publicSite :is(.dn-review-heading,.dn-team-heading,.dn-history-heading,.dn-foundation-title){font-size:31px!important}#publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){padding:26px 19px!important}#publicSite :is(.dn-review-shell,.dn-team-shell,.dn-history-shell,.dn-foundation-wrap){width:calc(100% - 16px)!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}#publicSite *{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* Final spacing and contrast safeguards after legacy site styles. */
+#publicSite{padding-top:0!important}
+#publicSite .site-header :is(.brand,.brand>span,.brand>span>span){color:#f5f9ff!important}
+#publicSite .site-header .brand small{color:#bdcadb!important}
+#publicSite .site-header .logo{color:#f2c45e!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-wrap{width:min(1180px,calc(100% - 32px))!important;max-width:100%!important;margin:0 auto!important}
+#publicSite #page-istoriya-stvorennya .dn-foundation-hero{width:100%!important;max-width:100%!important;left:auto!important;right:auto!important;inset-inline:auto!important;margin-inline:0!important;box-sizing:border-box!important}
+body[data-site-theme="light"] #publicSite [data-subpage="true"] :is(.dn-review-card,.dn-team-card,.dn-history-card){background:#fff!important;color:#172942!important;border-color:rgba(47,76,107,.13)!important}
+body[data-site-theme="dark"] #publicSite [data-subpage="true"] :is(.dn-review-card,.dn-team-card,.dn-history-card){background:#1a2b40!important;color:#edf3fc!important;border-color:rgba(202,222,245,.14)!important}
+body[data-site-theme="light"] #publicSite .dn-history-card :is(.dn-history-title,.dn-history-source),
+body[data-site-theme="light"] #publicSite .dn-team-card :is(.dn-team-name,.dn-team-role){color:inherit}
+@media(max-width:680px){#publicSite #page-istoriya-stvorennya .dn-foundation-wrap{width:calc(100% - 24px)!important}#publicSite .site-header{backdrop-filter:none!important}}
+@media(max-width:380px){#publicSite #page-istoriya-stvorennya .dn-foundation-wrap{width:calc(100% - 16px)!important}}
