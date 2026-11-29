@@ -208,3 +208,119 @@ body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu>a:first-child,
 body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu>a.dn-foundation-nav-link{font-weight:500!important}
 /* Ukrainian tryzub badge uses a clean, balanced line engraving. */
 body.dn-proto #publicSite .dn-proto-feature:first-child .dn-proto-feature-icon svg{stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+
+/* v22 - shared subpage hero composition, modeled on the Founding page. */
+body.dn-proto #publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){
+ box-sizing:border-box!important;
+ min-height:350px!important;
+ padding:clamp(34px,5.2vw,64px) clamp(26px,5.4vw,68px)!important;
+ margin:24px 0 32px!important;
+ display:block!important;
+ border-radius:27px!important;
+ overflow:hidden!important;
+}
+body.dn-proto #publicSite :is(.dn-review-banner-copy,.dn-team-banner-copy,.dn-history-banner-copy){
+ position:relative!important;z-index:1!important;max-width:820px!important;
+}
+body.dn-proto #publicSite :is(.dn-review-kicker,.dn-team-kicker,.dn-history-kicker,.dn-foundation-topline){
+ display:block!important;
+ margin:0 0 24px!important;
+ font-size:12px!important;
+ font-weight:800!important;
+ letter-spacing:.13em!important;
+ line-height:1.4!important;
+ text-transform:uppercase!important;
+}
+body.dn-proto #publicSite :is(.dn-review-heading,.dn-team-heading,.dn-history-heading,.dn-foundation-title){
+ display:block!important;
+ margin:0 0 17px!important;
+ font-size:clamp(33px,5vw,58px)!important;
+ line-height:1.08!important;
+ font-weight:800!important;
+ letter-spacing:-.046em!important;
+ max-width:900px!important;
+}
+body.dn-proto #publicSite :is(.dn-review-standfirst,.dn-team-standfirst,.dn-history-standfirst,.dn-foundation-lead){
+ margin:0 0 21px!important;
+ font-size:clamp(17px,1.9vw,22px)!important;
+ font-weight:450!important;
+ line-height:1.48!important;
+ max-width:820px!important;
+}
+body.dn-proto #publicSite :is(.dn-review-actions,.dn-team-actions,.dn-history-actions){
+ margin:0!important;display:flex!important;gap:0!important;align-items:center!important;
+}
+body.dn-proto #publicSite :is(.dn-review-count,.dn-team-count,.dn-history-count){
+ display:none!important;
+}
+body.dn-proto #publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back){
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ min-height:49px!important;
+ width:max-content!important;
+ padding:11px 18px!important;
+ border:1px solid rgba(255,255,255,.32)!important;
+ border-radius:18px!important;
+ background:rgba(255,255,255,.11)!important;
+ color:#fff!important;
+ font-size:14px!important;
+ font-weight:700!important;
+ box-shadow:none!important;
+ text-decoration:none!important;
+ transition:background .22s ease,transform .22s ease!important;
+}
+body.dn-proto #publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back):hover{
+ background:rgba(255,255,255,.2)!important;
+ transform:translateX(-3px)!important;
+}
+body.dn-proto #publicSite :is(.dn-review-back-label,.dn-team-back-label,.dn-history-back-label){
+ white-space:nowrap!important;
+ font:inherit!important;
+}
+body.dn-proto #publicSite :is(.dn-review-banner-art,.dn-team-banner-art,.dn-history-banner-art,.dn-foundation-art){
+ position:absolute!important;
+ right:38px!important;bottom:12px!important;
+ top:auto!important;left:auto!important;
+ z-index:0!important;opacity:.12!important;
+ pointer-events:none!important;
+ transform:none!important;
+}
+/* Keep the original introduction as a short caption under the unified banner. */
+body.dn-proto #publicSite .dn-proto-banner-note{
+ box-sizing:border-box!important;
+ display:block!important;
+ max-width:950px!important;
+ margin:-12px 0 32px!important;
+ padding:0 6px!important;
+ background:transparent!important;
+ color:var(--p-muted)!important;
+ font-size:15px!important;
+ line-height:1.65!important;
+ font-weight:450!important;
+}
+@media(max-width:700px){
+ body.dn-proto #publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){
+  min-height:0!important;
+  padding:29px 21px 32px!important;
+  margin:16px 0 25px!important;
+  border-radius:23px!important;
+ }
+ body.dn-proto #publicSite :is(.dn-review-kicker,.dn-team-kicker,.dn-history-kicker,.dn-foundation-topline){
+  font-size:10px!important;margin-bottom:19px!important;
+ }
+ body.dn-proto #publicSite :is(.dn-review-heading,.dn-team-heading,.dn-history-heading,.dn-foundation-title){
+  font-size:clamp(29px,8vw,40px)!important;line-height:1.11!important;
+  letter-spacing:-.035em!important;margin-bottom:14px!important;
+ }
+ body.dn-proto #publicSite :is(.dn-review-standfirst,.dn-team-standfirst,.dn-history-standfirst,.dn-foundation-lead){
+  font-size:14px!important;line-height:1.5!important;margin-bottom:19px!important;
+ }
+ body.dn-proto #publicSite :is(.dn-review-back,.dn-team-back,.dn-history-back,.dn-foundation-back){
+  min-height:43px!important;padding:10px 15px!important;font-size:13px!important;
+ }
+ body.dn-proto #publicSite .dn-proto-banner-note{
+  margin:-8px 3px 22px!important;font-size:14px!important;
+ }
+}
