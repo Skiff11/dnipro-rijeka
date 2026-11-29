@@ -219,82 +219,140 @@ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-empty p{
  body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link{transition:none!important}
 }
 
-/* v28: compact Facebook profile with the exact same glass action as YouTube. */
+
+/* v30 • Unified card proportions: same width and height for Facebook + YouTube.
+   A latest-post excerpt stays readable, while the complete post opens in Facebook. */
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-grid{
- align-items:start!important;
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-rows:1fr!important;
+ align-items:stretch!important;
+ gap:18px!important;
 }
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--fb{
- align-self:start!important;height:auto!important;
+body.dn-proto #publicSite .footer #dn-social-feed :is(.dn-social-card--fb,.dn-social-card--yt){
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-self:stretch!important;
+ height:100%!important;
+ min-height:560px!important;
+ min-width:0!important;
 }
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover{
- min-height:108px!important;
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile{
+ display:flex!important;
+ flex-direction:column!important;
+ flex:1 1 auto!important;
+ height:100%!important;
+ min-height:100%!important;
 }
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover-symbol{
- font-size:100px!important;right:14%!important;
+body.dn-proto #publicSite .footer #dn-social-feed :is(.dn-social-fb-cover,.dn-social-card--yt .dn-social-cover){
+ box-sizing:border-box!important;
+ height:148px!important;
+ min-height:148px!important;
+ flex:0 0 148px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile-info{
- padding:40px 20px 0!important;flex:0 0 auto!important;
+ flex:0 0 auto!important;
+ padding:49px 23px 4px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-avatar{
- top:-34px!important;left:20px!important;width:68px!important;height:68px!important;
- border-radius:19px!important;
+ width:78px!important;height:78px!important;top:-39px!important;left:23px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-group-title{
- margin:6px 0 6px!important;font-size:19px!important;letter-spacing:-.025em!important;
+ font-size:20px!important;line-height:1.25!important;margin:8px 0 9px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-intro{
- font-size:12px!important;line-height:1.5!important;margin:0!important;
+ font-size:13px!important;line-height:1.55!important;margin:0 0 4px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{
- padding:0 20px!important;
+ box-sizing:border-box!important;
+ flex:1 1 auto!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:flex-start!important;
+ padding:0 23px!important;
+ min-height:0!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-hint{
- margin:12px 0 0!important;padding:11px 13px!important;
- border:1px solid var(--p-line,rgba(190,214,243,.2))!important;
- border-radius:12px;background:color-mix(in srgb,var(--p-card,#203553) 70%,transparent);
- color:var(--p-muted,#aebfda)!important;
- font-size:12px!important;line-height:1.5!important;
+ box-sizing:border-box!important;
+ min-height:98px!important;
+ margin:14px 0!important;
+ padding:16px!important;
+ display:flex!important;
+ align-items:center!important;
+ border-radius:17px!important;
+ font-size:13px!important;
+ line-height:1.6!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post{
+ margin-top:8px!important;
+ overflow:hidden!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-text{
+ display:-webkit-box!important;
+ -webkit-box-orient:vertical!important;
+ -webkit-line-clamp:5!important;
+ overflow:hidden!important;
+ white-space:normal!important;
+ max-height:114px!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-media,
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-media img{
+ max-height:175px!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{
- padding:14px 20px 20px;
- display:flex;align-items:center;
+ margin-top:auto!important;
+ padding:19px 23px 24px!important;
+ display:flex!important;align-items:center!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link{
- box-sizing:border-box!important;width:max-content!important;min-height:42px!important;
- padding:11px 15px!important;border-radius:999px!important;
+ display:inline-flex!important;
+ box-sizing:border-box!important;
+ width:max-content!important;min-height:42px!important;
+ border-radius:999px!important;
+ padding:11px 15px!important;
  background:color-mix(in srgb,var(--p-blue,#437bb7) 22%,transparent)!important;
- box-shadow:none!important;
  border:1px solid var(--p-line,rgba(255,255,255,.2))!important;
- color:var(--p-ink,#fff)!important;
- font-size:13px!important;font-weight:800!important;text-decoration:none!important;
+ font-size:13px!important;font-weight:800!important;color:var(--p-ink,#fff)!important;
+ text-decoration:none!important;
 }
 body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link:hover{
  transform:translateY(-2px)!important;
  background:color-mix(in srgb,var(--p-blue,#437bb7) 32%,transparent)!important;
 }
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post{
- margin:14px 0 0!important;
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link.dn-social-link{
+ display:inline-flex!important;align-self:flex-start!important;
+ margin:0 14px 14px!important;padding:11px 15px!important;
+ border-radius:999px!important;min-height:40px!important;
+ font-weight:800!important;font-size:13px!important;line-height:1.2!important;
+ background:color-mix(in srgb,var(--p-blue,#437bb7) 22%,transparent)!important;
+ color:var(--p-ink,#fff)!important;box-sizing:border-box!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social-body{
+ box-sizing:border-box!important;
+ display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;
+ justify-content:flex-start!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social-body>.dn-social-link{
+ margin-top:auto!important;align-self:flex-start!important;
 }
 @media(max-width:740px){
- body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover{min-height:103px!important}
- body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile-info{padding:40px 18px 0!important}
- body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{padding:0 18px!important}
- body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{padding:13px 18px 18px}
-}
-
-/* v29: no empty height in the Facebook card and consistent glass actions. */
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--fb,
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile{
- min-height:0!important;height:auto!important;
-}
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link.dn-social-link{
- display:inline-flex!important;align-self:flex-start!important;justify-content:center!important;
- margin:0 15px 15px!important;padding:11px 15px!important;
- width:max-content!important;min-height:42px!important;border-radius:999px!important;
- font-size:13px!important;line-height:1.2!important;font-weight:800!important;
- box-sizing:border-box!important;
-}
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer .dn-social-fb-link:focus-visible,
-body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-post-link:focus-visible{
- outline:3px solid var(--p-gold,#efc96e)!important;outline-offset:3px!important;
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:1fr!important;
+  gap:16px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed :is(.dn-social-card--fb,.dn-social-card--yt){
+  min-height:530px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed :is(.dn-social-fb-cover,.dn-social-card--yt .dn-social-cover){
+  height:130px!important;min-height:130px!important;flex-basis:130px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-profile-info{
+  padding:45px 19px 4px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-avatar{left:19px!important}
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-latest{padding:0 19px!important}
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-footer{padding:19px!important}
 }
