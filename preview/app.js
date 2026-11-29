@@ -9,6 +9,26 @@ const header=site.querySelector(':scope > .site-header');
 const main=site.querySelector(':scope > main');
 if(!header||!main)return;
 
+/* v33: a single integrated review action, with an accessible collapse label. */
+(function(){
+ const labels={uk:'Згорнути звернення',hr:'Sažmi poruku',en:'Collapse message'};
+ const summaries=site.querySelectorAll('#page-page-1793893457291 .dn-review-more > summary');
+ summaries.forEach(summary=>{
+  if(summary.querySelector('.dn-review-close-label'))return;
+  const collapse=document.createElement('span');
+  collapse.className='dn-review-close-label';
+  const chevron=summary.querySelector('.dn-review-chevron');
+  summary.insertBefore(collapse,chevron||null);
+ });
+ const localize=()=>{
+  const lang=site.dataset.dnActiveLang||'uk';
+  for(const node of site.querySelectorAll('#page-page-1793893457291 .dn-review-close-label'))node.textContent=labels[lang]||labels.uk;
+ };
+ new MutationObserver(localize).observe(site,{attributes:true,attributeFilter:['data-dn-active-lang']});
+ localize();
+})();
+
+
 /* Header consistency: mirror the Founding page banner without losing text. */
 for(const entry of [
  ['#page-page-1793893457291','.dn-review-banner','.dn-review-description','.dn-review-count'],
@@ -192,6 +212,7 @@ let active='top',switching=false,navToken=0;
 const currentFromLocation=()=>{const x=decodeURIComponent(location.hash||'').replace(/^#/,'');return order.includes(x)?x:'top'};
 function selectTab(id,scroll=false){
  active=id;
+ site.dataset.dnProtoPage=id;
  tabs.querySelectorAll('button').forEach(b=>{
   const is=b.dataset.protoNav===id;b.setAttribute('aria-current',is?'page':'false');
   if(is && scroll && innerWidth<1000)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});

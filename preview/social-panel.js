@@ -53,6 +53,19 @@ hub.innerHTML=`
   </article>
  </div>`;
 footer.insertBefore(hub,footer.firstChild);
+
+/* v33: the social hub belongs to the homepage, not the shared subpage footer. */
+function syncSocialRoute(){
+ const route=root.dataset.dnProtoPage||root.dataset.dnActivePage||'';
+ const isSubpage=route.startsWith('page-')||/^#page-/.test(location.hash);
+ hub.hidden=isSubpage;
+ hub.setAttribute('aria-hidden',String(isSubpage));
+}
+new MutationObserver(syncSocialRoute).observe(root,{attributes:true,attributeFilter:['data-dn-proto-page','data-dn-active-page']});
+window.addEventListener('hashchange',syncSocialRoute);
+window.addEventListener('popstate',syncSocialRoute);
+syncSocialRoute();
+
 let data=null;
 function language(){return ['uk','hr','en'].includes(root.dataset.dnActiveLang)?root.dataset.dnActiveLang:'uk'}
 function emptyMessage(parent,message){
