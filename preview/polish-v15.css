@@ -1,0 +1,25 @@
+/* DNIPRO preview v1.5 — mobile readability, stronger photo, robust subpage transitions */
+body.dn-proto #publicSite #page-istoriya-stvorennya .dn-foundation-hero-mark{display:none!important}
+body.dn-proto #publicSite :is(.dn-team-page,.dn-reviews-page,.dn-history-page,.dn-foundation-page){min-width:0;max-width:100%}
+body.dn-proto #publicSite :is(.dn-team-heading,.dn-review-heading,.dn-history-heading,.dn-foundation-title){text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+@media(max-width:700px){
+ body.dn-proto #publicSite #hero{
+  background-image:linear-gradient(180deg,rgba(244,249,255,.93) 0%,rgba(242,249,255,.77) 27%,rgba(223,239,255,.32) 56%,rgba(225,241,255,.65) 100%),url('../assets/images/46a407d3381e10af.webp')!important;
+  background-position:65% center!important;background-size:cover!important;
+ }
+ body.dn-proto[data-site-theme="dark"] #publicSite #hero{
+  background-image:linear-gradient(180deg,rgba(7,20,40,.90) 0%,rgba(9,27,52,.78) 30%,rgba(11,34,63,.36) 62%,rgba(8,24,46,.78) 100%),url('../assets/images/46a407d3381e10af.webp')!important;
+ }
+ body.dn-proto #publicSite #hero h1{font-size:clamp(30px,8.2vw,46px)!important;line-height:1.09!important;letter-spacing:-.044em!important;max-width:15ch!important;text-wrap:balance}
+ body.dn-proto #publicSite #hero p{font-size:clamp(13px,3.55vw,15px)!important;max-width:33ch!important;line-height:1.6!important;text-wrap:pretty;overflow-wrap:break-word}
+ body.dn-proto #publicSite :is(.section-head h2,.dn-proto-contact h2){font-size:clamp(27px,7.5vw,38px)!important;line-height:1.13!important;letter-spacing:-.035em!important;text-wrap:balance;overflow-wrap:break-word}
+ body.dn-proto #publicSite :is(.section-head p,.card-body p,.event p,.about p,.dn-proto-contact p){font-size:clamp(13px,3.6vw,15px)!important;line-height:1.58!important;max-width:68ch;overflow-wrap:break-word;text-wrap:pretty}
+ body.dn-proto #publicSite :is(.dn-team-heading,.dn-review-heading,.dn-history-heading,.dn-foundation-title){font-size:clamp(29px,7.75vw,42px)!important;line-height:1.12!important;letter-spacing:-.04em!important}
+ body.dn-proto #publicSite :is(.dn-review-banner,.dn-team-banner,.dn-history-banner,.dn-foundation-hero){padding:clamp(23px,5.2vw,30px)!important}
+ body.dn-proto #publicSite :is(.dn-review-lead,.dn-team-lead,.dn-history-lead,.dn-foundation-lead){line-height:1.56!important;overflow-wrap:break-word}
+}
+@media(max-width:360px){
+ body.dn-proto #publicSite #hero h1{font-size:clamp(29px,8.2vw,33px)!important}
+ body.dn-proto #publicSite #hero p{font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){body.dn-proto .dn-proto-slide{display:none!important}}

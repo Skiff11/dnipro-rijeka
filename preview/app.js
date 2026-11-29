@@ -91,6 +91,12 @@ function setLanguage(){
  const l=settings.querySelector('[data-proto-lang-label]');if(l)l.textContent='🌐 '+lang.toUpperCase();
  tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
  document.querySelectorAll('[data-proto-text]').forEach(el=>{const key=el.dataset.protoText;if(data[key])el.textContent=data[key]});
+ const foundationTitle=site.querySelector('#page-istoriya-stvorennya .dn-foundation-title');
+ if(foundationTitle){
+  const titles={uk:'Історія створення товариства',hr:'Povijest osnivanja društva',en:'History of the society’s founding'};
+  foundationTitle.textContent=titles[lang]||titles.uk;
+  foundationTitle.lang=lang;
+ }
  tabs.setAttribute('aria-label',lang==='en'?'Site navigation':lang==='hr'?'Navigacija web-mjesta':'Навігація сайтом');
 }
 new MutationObserver(setLanguage).observe(site,{attributes:true,attributeFilter:['data-dn-active-lang']});setLanguage();
@@ -131,12 +137,12 @@ function go(id, {instant=false,replace=false}={}){
  if(!reduced && !instant){
   slide.classList.remove('is-running','is-backward');void slide.offsetWidth;
   if(!forward)slide.classList.add('is-backward');slide.classList.add('is-running');
-  if(oldNode?.isConnected)oldNode.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],{duration:155,easing:'ease-out'});
+  if(oldNode?.isConnected){const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?(oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],{duration:180,easing:'ease-out'});}
  }
  const commit=()=>{
   if(n!==navToken)return;
   const node=showContent(id);
-  if(!reduced && !instant && node?.isConnected){node.animate([{transform:`translate3d(${forward?42:-42}px,0,0)`,opacity:.62},{transform:'translate3d(0,0,0)',opacity:1}],{duration:460,easing:'cubic-bezier(.22,1,.36,1)'});}
+  if(!reduced && !instant && node?.isConnected){const visual=node.matches('.dn-team-page,.dn-reviews-page')?(node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},{transform:'translate3d(0,0,0)',opacity:1}],{duration:540,easing:'cubic-bezier(.22,1,.36,1)'});}
   switching=false;
   if(replace)history.replaceState(null,'','#'+id);
  };
