@@ -33,9 +33,9 @@ text, extracted = pattern.subn(externalize, text)
 if 'data:image/' in text.lower():
     raise RuntimeError('One or more embedded images were not converted; stopping to prevent a partial deployment')
 
-seo_title = '«Дніпро» — Рієка | Українська культурна спільнота в Хорватії'
-seo_description = ('«Дніпро» — Рієка: українська культурна спільнота в Хорватії. '
-                   'Історія товариства, учасники, фестивалі, концерти та події українців у Рієці.')
+seo_title = 'Дніпро Рієка — українська культурна спільнота в Хорватії'
+seo_description = ('Дніпро Рієка («Дніпро» — Рієка, Dnjipro Rijeka) — українське культурно-просвітнє товариство '
+                   'в Рієці, Хорватія. Історія, учасники, концерти та події.')
 
 text, title_changes = re.subn(r'<title>.*?</title>', '<title>' + html.escape(seo_title) + '</title>',
                               text, count=1, flags=re.S | re.I)
@@ -44,6 +44,16 @@ text, description_changes = re.subn(r'<meta\s+name="description"\s+content="[^"]
                                     text, count=1, flags=re.I)
 if title_changes != 1 or description_changes != 1:
     raise RuntimeError('Cannot find the expected HTML title and description')
+
+# Keep the Open Graph metadata consistent whenever the editor build regenerates HTML.
+# Do not erase existing favicon, branding, structured data or custom SEO snippets.
+for prop, value in [('og:title', seo_title), ('og:description', seo_description),
+                    ('og:site_name', 'Дніпро Рієка')]:
+    meta_pattern = r'(<meta\\s+property="' + re.escape(prop) + r'"\\s+content=")[^"]*(")'
+    text, _ = re.subn(meta_pattern,
+                     lambda m: m.group(1) + html.escape(value, quote=True) + m.group(2),
+                     text, count=1, flags=re.I)
+
 
 # Match the website's own language manager so it won't revert the SEO metadata on load.
 text = text.replace('«Дніпро»-Рієка | Українська культура в Хорватії', seo_title)
@@ -60,7 +70,7 @@ if 'rel="canonical"' not in text:
     organization = {
         '@context': 'https://schema.org', '@type': 'Organization',
         'name': '«Дніпро» — Рієка',
-        'alternateName': ['Dnipro Rijeka', 'Dnjipro Rijeka'],
+        'alternateName': ['Дніпро Рієка', 'Дніпро-Рієка', 'Dnipro Rijeka', 'Dnjipro Rijeka'],
         'url': base_url,
         'description': 'Українська культурна спільнота в Рієці, Хорватія. Підтримка української мови, культури і традицій через події, творчість і освіту.',
         'logo': absolute_logo,
@@ -73,7 +83,7 @@ if 'rel="canonical"' not in text:
         '<meta name="robots" content="index, follow, max-image-preview:large">',
         '<meta property="og:type" content="website">',
         '<meta property="og:locale" content="uk_UA">',
-        '<meta property="og:site_name" content="«Дніпро» — Рієка">',
+        '<meta property="og:site_name" content="Дніпро Рієка">',
         '<meta property="og:title" content="' + html.escape(seo_title, quote=True) + '">',
         '<meta property="og:description" content="' + html.escape(seo_description, quote=True) + '">',
         '<meta property="og:url" content="' + base_url + '">',

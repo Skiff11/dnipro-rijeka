@@ -9,6 +9,9 @@ assert len(html.encode('utf-8')) < 2_000_000, 'HTML too large for Googlebot'
 assert 'data:image/' not in html.lower(), 'Inline images remain'
 assert '<link rel="canonical"' in html
 assert 'application/ld+json' in html and 'name="robots"' in html
+assert '<title>Дніпро Рієка — українська культурна спільнота в Хорватії</title>' in html, 'Short-name SEO title was lost'
+assert 'Дніпро-Рієка' in html and 'Dnjipro Rijeka' in html, 'Organization naming variants missing'
+assert 'dn-short-name' in html, 'Natural visible reference to short name was lost'
 assert 'Віктор Камінський' in html and 'Віталій Клок' in html, 'Participants missing'
 assert 'page-uchasnyky-orhanizatsiyi' in html, 'Participants page missing'
 assert 'page-istoriya' in html or 'Історія створення' in html, 'History page missing'
