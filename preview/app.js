@@ -72,7 +72,7 @@ settings.addEventListener('click',e=>{
   const dark=document.body.dataset.siteTheme==='dark';
   const next=dark?'light':'dark';
   document.body.dataset.siteTheme=next;
-  try{localStorage.setItem('dnSiteTheme',next);localStorage.setItem('dnUserThemeManual','1')}catch(_){}
+  try{localStorage.setItem('dnSiteTheme',next);localStorage.setItem('dnProtoThemeOverride',next)}catch(_){}
   requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>3)window.scrollTo({top:y,behavior:'instant'});});
  }
 });
@@ -188,14 +188,20 @@ main.addEventListener('touchend',e=>{
  start=null;
 },{passive:true});
 main.addEventListener('touchcancel',()=>{start=null},{passive:true});
-// Detect browser theme changes only if the visitor never chose an explicit theme.
+// Default to the device theme for this NEW prototype, independently of any
+// preference stored by the previously published site. A manual prototype
+// choice overrides the OS; changing the OS otherwise updates the preview.
 const deviceMode=matchMedia('(prefers-color-scheme: dark)');
+function prototypeThemePreference(){
+ try{const v=localStorage.getItem('dnProtoThemeOverride');return v==='dark'||v==='light'?v:null}catch(_){return null}
+}
 function followSystem(e){
- try{if(localStorage.getItem('dnUserThemeManual')==='1')return;}catch(_){ }
+ if(prototypeThemePreference())return;
  document.body.dataset.siteTheme=e.matches?'dark':'light';
 }
-try{if(localStorage.getItem('dnUserThemeManual')!=='1' && !localStorage.getItem('dnSiteTheme'))followSystem(deviceMode);}catch(_){followSystem(deviceMode)}
+const manualTheme=prototypeThemePreference();
+if(manualTheme)document.body.dataset.siteTheme=manualTheme;
+else followSystem(deviceMode);
 deviceMode.addEventListener?.('change',followSystem);
-const themeButton=document.querySelector('.site-theme-toggle');themeButton?.addEventListener('click',()=>{try{localStorage.setItem('dnUserThemeManual','1')}catch(_){}},true);
 window.__dnProto={order,go,setLanguage,version:'reference-prototype-1'};
 })();
