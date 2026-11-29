@@ -4,7 +4,7 @@
 const root=document.getElementById('publicSite');
 const footer=root?.querySelector(':scope > footer.footer');
 if(!root||!footer||footer.querySelector('#dn-social-feed'))return;
-const facebookUrl='https://www.facebook.com/share/g/1DWaWAJCNk/';
+const facebookUrl='https://www.facebook.com/groups/611586899868948/';
 const youtubeUrl='https://www.youtube.com/@UKPDDnjiproRijeka';
 const facebookMessages={
  uk:{last:'Останній допис групи',cached:'Останній доступний допис',empty:'Найновіші публікації можна переглянути у Facebook. Автоматичне завантаження дописів поки не підключене.',unavailable:'Зараз не вдається завантажити публікації групи. Перегляньте їх у Facebook.',read:'Переглянути допис ↗',date:'Опубліковано',source:'Із відкритої Facebook-групи'},
