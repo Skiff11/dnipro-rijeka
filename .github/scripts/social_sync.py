@@ -112,9 +112,7 @@ def main() -> int:
         print('Fetched latest YouTube video:', video['id'], video['title'])
     else:
         print('YouTube update unavailable; retaining last verified video.', '; '.join(errors), file=sys.stderr)
-    # Current Facebook URL is a Group, not a Page. No supported official group feed.
-    state['facebook'] = {"type": "group", "url": "https://www.facebook.com/share/g/1DWaWAJCNk/",
-                          "page_url": None, "posts": [], "automated_feed_supported": False}
+    # Facebook state is updated independently by facebook_sync.py; never overwrite it.
     DATA.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return 0
 
