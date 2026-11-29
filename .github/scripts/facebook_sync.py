@@ -113,6 +113,44 @@ def choose_latest(items: list) -> dict | None:
     return max(valid, key=timestamp_of) if valid else None
 
 
+def canonical_group_url(url: str) -> str | None:
+    """SocialCrawl requires the group page, not Facebook's share/g redirect."""
+    parsed = urllib.parse.urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    if host not in ("facebook.com", "www.facebook.com", "m.facebook.com"):
+        return None
+    match = re.fullmatch(r"/groups/([A-Za-z0-9._-]+)/?", parsed.path)
+    if not match:
+        return None
+    return "https://www.facebook.com/groups/" + match.group(1) + "/"
+
+
+def resolve_share_url(url: str) -> str | None:
+    """Follow Facebook's public link redirects without login or private cookies."""
+    canonical = canonical_group_url(url)
+    if canonical:
+        return canonical
+    if "/share/g/" not in urllib.parse.urlsplit(url).path:
+        return None
+    req = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/125.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=12) as response:
+            destination = canonical_group_url(response.url)
+            if destination:
+                return destination
+            # Some public group share links perform a meta-refresh.
+            body = response.read(250000).decode("utf-8", "replace")
+            match = re.search(r"https?://(?:www\\.)?facebook\\.com/groups/[A-Za-z0-9._-]+", body)
+            if match:
+                return canonical_group_url(match.group(0))
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def fetch_socialcrawl(api_key: str, group_url: str) -> list:
     params = urllib.parse.urlencode({
         "url": group_url, "sort_by": "CHRONOLOGICAL", "max_pages": "1"
@@ -136,11 +174,19 @@ def fetch_socialcrawl(api_key: str, group_url: str) -> list:
                 raise ValueError("API response does not contain data.items")
             return data["items"]
         except urllib.error.HTTPError as ex:
-            if ex.code in (429, 500, 502, 503, 504) and attempt < 2:
-                delay = min(12, (2 ** attempt) * 2)
-                time.sleep(delay)
+            # Inspect the safe API error envelope, without revealing credentials.
+            try:
+                error_body = json.loads(ex.read(12000).decode("utf-8", "replace"))
+            except (ValueError, UnicodeDecodeError):
+                error_body = {}
+            error = error_body.get("error") or {}
+            kind = str(error.get("type") or error.get("code") or "UNKNOWN")[:80]
+            message = str(error.get("message") or "")[:180]
+            request_id_from_api = str(error_body.get("request_id") or "")[:100]
+            if ex.code in (429, 500, 502, 503, 504) and error.get("retryable", True) and attempt < 2:
+                time.sleep(min(12, (2 ** attempt) * 2))
                 continue
-            raise RuntimeError(f"Facebook API HTTP status {ex.code}") from ex
+            raise RuntimeError(f"Facebook API HTTP {ex.code} {kind}: {message} request_id={request_id_from_api}") from ex
     raise RuntimeError("Facebook API unavailable after retries")
 
 
@@ -158,6 +204,8 @@ def main() -> int:
         assert chosen and chosen["text"] == "Public group event"
         assert chosen["published_at"] == "2026-11-30T10:00:00Z"
         assert not facebook_post_url("https://example.com/invalid")
+        assert canonical_group_url("https://www.facebook.com/groups/2204685680") == "https://www.facebook.com/groups/2204685680/"
+        assert canonical_group_url(DEFAULT_GROUP_URL) is None
         print("Facebook parser self-test passed.")
         return 0
 
@@ -174,8 +222,17 @@ def main() -> int:
         return 0
 
     fb["last_checked"] = stamp()
+    group_canonical = resolve_share_url(group_url)
+    if not group_canonical:
+        fb["sync_status"] = "needs_group_url"
+        # Avoid spending API credits on a known unsupported share/g link.
+        save(state)
+        print("Facebook: group share link cannot be resolved to a normal /groups/ URL. "
+              "Set Actions variable FACEBOOK_GROUP_URL to the group's full URL from the browser.")
+        return 0
+    fb["canonical_url"] = group_canonical
     try:
-        rows = fetch_socialcrawl(key, group_url)
+        rows = fetch_socialcrawl(key, group_canonical)
         latest = choose_latest(rows)
         if latest:
             fb["last_post"] = latest
