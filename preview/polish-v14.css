@@ -1,0 +1,24 @@
+/* DNIPRO Preview v1.4 — mobile swipe + desktop square header + micro-polish */
+/* The public index is intentionally untouched. */
+@media (min-width:1001px){
+ body.dn-proto #publicSite{border-radius:0 0 34px 34px!important}
+ body.dn-proto #publicSite>.site-header,
+ body.dn-proto #publicSite #top{border-radius:0!important}
+}
+/* Removed test-only paragraph: keep invisible if an older saved DOM injects it. */
+body.dn-proto #publicSite [data-text="independentText1794936227561"]{display:none!important}
+/* A11y: keyboard focus is clearly visible but Android tap highlight remains transparent. */
+body.dn-proto #publicSite :is(a,button,summary):focus-visible{
+ outline:3px solid var(--p-gold,#e6b044)!important;
+ outline-offset:3px!important;
+}
+/* Small touches: preserve room for the nav label without truncating on small screens. */
+body.dn-proto .dn-proto-tabs{scroll-padding-inline:14px}
+@media(max-width:700px){
+ body.dn-proto .dn-proto-tab{min-width:max-content!important}
+ body.dn-proto #publicSite :is(.section-head,.dn-proto-contact){overflow-wrap:anywhere}
+ body.dn-proto #publicSite #top{border-radius:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.dn-proto .dn-proto-tab{scroll-behavior:auto!important}
+}

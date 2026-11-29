@@ -172,22 +172,49 @@ window.addEventListener('scroll',()=>{
   if(choice!==active)selectTab(choice,false);
  });
 },{passive:true});
-// Optional finger-swipe tab switching. Ignore scrollable controls and galleries.
-let start=null;
-main.addEventListener('touchstart',e=>{
- if(e.touches.length!==1)return;
- if(e.target.closest('button,a,summary,input,.gallery-grid,.dn-nav-menu,.dn-proto-tabs,[data-independent-field]'))return;
- const t=e.touches[0];start={x:t.clientX,y:t.clientY,id:active};
-},{passive:true});
-main.addEventListener('touchend',e=>{
- if(!start||e.changedTouches.length!==1)return;
- const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
- if(Math.abs(dx)>110 && Math.abs(dx)>Math.abs(dy)*2.3){
-  const i=Math.max(0,order.indexOf(start.id));const next=order[i+(dx<0?1:-1)];if(next)go(next);
- }
- start=null;
-},{passive:true});
-main.addEventListener('touchcancel',()=>{start=null},{passive:true});
+// Natural horizontal page-swipe navigation for phones and touch devices.
+// Attach to the whole public site: subpages live outside <main> in this export.
+// Ignore horizontal carousels, links and controls; don't block vertical scroll.
+let swipeStart=null, lastSwipeAt=0;
+const swipeEnabled=()=>window.innerWidth<=900 &&
+  (window.matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0);
+const swipeBlocked=e=>{
+  const target=e.target instanceof Element?e.target:null;
+  if(!target||target.closest('a,button,summary,input,textarea,select,dialog,[role="button"],[role="slider"],.dn-proto-tabs,.gallery-grid,.dn-nav-menu,.dn-nav-pages,.dn-history-gallery,.dn-history-photo-grid,.dn-lb-stage,[data-independent-field],[contenteditable="true"]'))return true;
+  for(let p=target;p&&p!==site;p=p.parentElement){
+    if(p.scrollWidth>p.clientWidth+16){
+      const x=getComputedStyle(p).overflowX;
+      if(x==='auto'||x==='scroll')return true;
+    }
+  }
+  return false;
+};
+site.addEventListener('touchstart',e=>{
+  swipeStart=null;
+  if(!swipeEnabled()||switching||e.touches.length!==1||swipeBlocked(e))return;
+  const t=e.touches[0];
+  // Reserve the browser's own edge-back gesture on iOS/Android.
+  if(t.clientX<20||t.clientX>innerWidth-20)return;
+  swipeStart={x:t.clientX,y:t.clientY,at:Date.now(),id:active,aborted:false};
+},{passive:true,capture:true});
+site.addEventListener('touchmove',e=>{
+  if(!swipeStart||e.touches.length!==1)return;
+  const t=e.touches[0],dx=Math.abs(t.clientX-swipeStart.x),dy=Math.abs(t.clientY-swipeStart.y);
+  if(dy>22&&dy>dx*1.15)swipeStart.aborted=true;
+},{passive:true,capture:true});
+site.addEventListener('touchend',e=>{
+  if(!swipeStart)return;
+  const s=swipeStart;swipeStart=null;
+  if(s.aborted||!swipeEnabled()||switching||e.changedTouches.length!==1)return;
+  const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(Math.abs(dx)<84||Math.abs(dx)<Math.abs(dy)*1.65||Date.now()-s.at>1200||Date.now()-lastSwipeAt<280)return;
+  const n=order.indexOf(s.id)+(dx<0?1:-1);
+  if(n<0||n>=order.length)return;
+  lastSwipeAt=Date.now();
+  go(order[n]);
+},{passive:true,capture:true});
+site.addEventListener('touchcancel',()=>{swipeStart=null},{passive:true,capture:true});
+// Hint for maintainers: no touch-action:none or preventDefault; page retains normal vertical scrolling.
 // Default to the device theme for this NEW prototype, independently of any
 // preference stored by the previously published site. A manual prototype
 // choice overrides the OS; changing the OS otherwise updates the preview.
