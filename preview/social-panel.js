@@ -103,7 +103,7 @@ function renderFacebook(lang){
   img.addEventListener('error',()=>media.remove(),{once:true});
   media.append(img);article.append(media);
  }
- const open=document.createElement('a');open.className='dn-social-fb-post-link';
+ const open=document.createElement('a');open.className='dn-social-fb-post-link dn-social-link';
  open.href=post.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent=t.read;
  article.append(open);container.append(article);
 }
