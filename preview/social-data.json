@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "youtube": {
+    "handle": "UKPDDnjiproRijeka",
+    "channel_url": "https://www.youtube.com/@UKPDDnjiproRijeka",
+    "channel_id": null,
+    "channel_title": "Дніпро — Рієка",
+    "avatar_url": null,
+    "video": null,
+    "last_checked": null,
+    "last_success": null
+  },
+  "facebook": {
+    "type": "group",
+    "url": "https://www.facebook.com/share/g/1DWaWAJCNk/",
+    "page_url": null,
+    "posts": [],
+    "automated_feed_supported": false
+  },
+  "updated_at": null
+}
