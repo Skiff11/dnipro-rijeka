@@ -188,3 +188,16 @@ body.dn-proto #publicSite #top .dn-proto-language-pop{display:none}
 body.dn-proto #publicSite #top .dn-proto-language.is-open .dn-proto-language-pop{display:grid}
 body.dn-proto #publicSite #top .dn-proto-language-pop button{display:flex;align-items:center;gap:9px;width:100%}
 @media(max-width:700px){body.dn-proto #publicSite #top .dn-proto-language-trigger{min-height:37px;padding:8px;font-size:11px}}
+
+/* Preview menus v19: no chevrons, animated open AND close. */
+body.dn-proto #publicSite .navlinks .dn-nav-summary::after,
+body.dn-proto #publicSite .navlinks .dn-nav-summary::before{content:none!important;display:none!important}
+body.dn-proto #publicSite .navlinks .dn-nav-summary{gap:0!important;list-style:none!important}
+body.dn-proto #publicSite .navlinks .dn-nav-summary::-webkit-details-marker{display:none!important}
+body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu{transform-origin:top right;animation:dn-menu-in .32s cubic-bezier(.2,.8,.2,1) both;will-change:transform,opacity}
+body.dn-proto #publicSite .dn-nav-pages.is-closing .dn-nav-menu{animation:dn-menu-out .28s cubic-bezier(.4,0,.9,.6) both;pointer-events:none}
+@keyframes dn-menu-in{from{opacity:0;transform:translateY(-10px) scale(.965);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes dn-menu-out{from{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}to{opacity:0;transform:translateY(-7px) scale(.975);filter:blur(2px)}}
+body.dn-proto #publicSite #top .dn-proto-language-pop{display:grid!important;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(-10px) scale(.96);transform-origin:top right;transition:opacity .3s ease,transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear .34s;will-change:transform,opacity}
+body.dn-proto #publicSite #top .dn-proto-language.is-open .dn-proto-language-pop{visibility:visible;opacity:1;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .3s ease,transform .34s cubic-bezier(.2,.8,.2,1),visibility 0s}
+@media(prefers-reduced-motion:reduce){body.dn-proto #publicSite .dn-nav-pages .dn-nav-menu,body.dn-proto #publicSite .dn-nav-pages.is-closing .dn-nav-menu{animation:none!important}body.dn-proto #publicSite #top .dn-proto-language-pop{transition:none!important}}
