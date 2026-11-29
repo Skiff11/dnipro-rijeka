@@ -56,6 +56,27 @@ header.appendChild(tabs);
 const settings=document.createElement('div');settings.className='dn-proto-settings';
 settings.innerHTML=`<button type="button" class="dn-proto-home" aria-label="На головну" title="На головну" data-proto-home="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6.5h5V20"/></svg></button><div class="dn-proto-language"><button type="button" class="dn-proto-language-trigger" aria-label="Мова сайту" aria-haspopup="true" aria-expanded="false"><span data-proto-lang-label><img class="dn-lang-flag" src="https://flagcdn.com/24x18/ua.png" width="24" height="18" alt="" aria-hidden="true"><span>UA</span></span></button><div class="dn-proto-language-pop" role="group" aria-label="Виберіть мову"><button type="button" data-proto-lang="uk"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/ua.png" width="24" height="18" alt="" aria-hidden="true"> Українська</button><button type="button" data-proto-lang="hr"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/hr.png" width="24" height="18" alt="" aria-hidden="true"> Hrvatski</button><button type="button" data-proto-lang="en"><img class="dn-lang-flag" src="https://flagcdn.com/24x18/gb.png" width="24" height="18" alt="" aria-hidden="true"> English</button></div></div><button type="button" class="dn-proto-theme" aria-label="Перемкнути тему">☾</button>`;
 header.querySelector('.nav')?.appendChild(settings);
+// The source site's language abbreviations are UA, HR, EN; UK is only the internal locale key.
+// Animate the native Pages details menu before actually removing its open attribute.
+const pagesMenu=header.querySelector('.dn-nav-pages');
+if(pagesMenu){
+ const pagesSummary=pagesMenu.querySelector('.dn-nav-summary');
+ let closeTimer=0;
+ function closePages(){
+  if(!pagesMenu.open||pagesMenu.classList.contains('is-closing'))return;
+  pagesMenu.classList.add('is-closing');
+  clearTimeout(closeTimer);
+  closeTimer=setTimeout(()=>{pagesMenu.open=false;pagesMenu.classList.remove('is-closing');},280);
+ }
+ pagesSummary?.addEventListener('click',e=>{
+  e.preventDefault();
+  if(pagesMenu.open&&!pagesMenu.classList.contains('is-closing'))closePages();
+  else {clearTimeout(closeTimer);pagesMenu.classList.remove('is-closing');pagesMenu.open=true;}
+ });
+ document.addEventListener('click',e=>{if(!pagesMenu.contains(e.target))closePages()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePages()});
+ pagesMenu.querySelectorAll('.dn-nav-menu a').forEach(a=>a.addEventListener('click',closePages));
+}
 const languageControl=settings.querySelector('.dn-proto-language');
 const languageTrigger=settings.querySelector('.dn-proto-language-trigger');
 function closeLanguageMenu(){languageControl.classList.remove('is-open');languageTrigger.setAttribute('aria-expanded','false');}
@@ -96,7 +117,7 @@ const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
- const l=settings.querySelector('[data-proto-lang-label]');if(l)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+lang.toUpperCase()+'</span>';
+ const l=settings.querySelector('[data-proto-lang-label]');if(l)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
  const home=settings.querySelector('.dn-proto-home');if(home){const title=({uk:'На головну',hr:'Na početnu',en:'Back to home'})[lang];home.setAttribute('aria-label',title);home.setAttribute('title',title);}
  tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
  document.querySelectorAll('[data-proto-text]').forEach(el=>{const key=el.dataset.protoText;if(data[key])el.textContent=data[key]});
