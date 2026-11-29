@@ -8,6 +8,29 @@ document.body.classList.add('dn-proto');
 const header=site.querySelector(':scope > .site-header');
 const main=site.querySelector(':scope > main');
 if(!header||!main)return;
+
+/* Header consistency: mirror the Founding page banner without losing text. */
+for(const entry of [
+ ['#page-page-1793893457291','.dn-review-banner','.dn-review-description','.dn-review-count'],
+ ['#page-uchasnyky-orhanizatsiyi','.dn-team-banner','.dn-team-description','.dn-team-count'],
+ ['#page-istoriya-orhanizatsiyi','.dn-history-banner',null,null]
+]){
+ const page=site.querySelector(entry[0]);
+ const banner=page?.querySelector(entry[1]);
+ if(!banner)continue;
+ const extra=entry[2]?banner.querySelector(entry[2]):null;
+ if(extra){extra.classList.add('dn-proto-banner-note');banner.insertAdjacentElement('afterend',extra);}
+ if(entry[3])banner.querySelector(entry[3])?.remove();
+}
+const localizedBackLabels=[...site.querySelectorAll('.dn-review-back-label,.dn-team-back-label,.dn-history-back-label')];
+for(const label of localizedBackLabels){
+ label.removeAttribute('data-dn-i18n');
+ label.removeAttribute('data-dn-i18n-original');
+ label.removeAttribute('data-dn-i18n-base-html');
+ label.classList.add('notranslate');
+ label.setAttribute('translate','no');
+}
+
 const order=['top','about','news','events','gallery','contact','page-istoriya-orhanizatsiyi','page-uchasnyky-orhanizatsiyi','page-page-1793893457291','page-istoriya-stvorennya'];
 const titles={
  uk:['Головна','Про нас','Новини','Події','Галерея','Контакти','Історія','Учасники','Відгуки','Заснування'],
@@ -149,6 +172,9 @@ const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
+ const backLabel=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
+ localizedBackLabels.forEach(node=>{if(node.textContent!==backLabel)node.textContent=backLabel;});
+
  const l=settings.querySelector('[data-proto-lang-label]');if(l)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
  const home=settings.querySelector('.dn-proto-home');if(home){const title=({uk:'На головну',hr:'Na početnu',en:'Back to home'})[lang];home.setAttribute('aria-label',title);home.setAttribute('title',title);}
  tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
