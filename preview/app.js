@@ -20,7 +20,7 @@ const strings={
  en:{more:'Discover more',culture:'Culture',cultureDesc:'Preserving and sharing Ukrainian traditions.',people:'Community',peopleDesc:'Bringing together people, friends and ideas.',dialog:'Dialogue',dialogDesc:'Building bridges between Ukraine and Croatia.',contactTitle:'Stay in touch',contactCopy:'Follow our community, concerts and cultural events in Rijeka.',fb:'Our Facebook community',yt:'Our YouTube channel',eventsEyebrow:"LET’S GET TOGETHER",eventsHeading:"Upcoming events",eventsIntroEmpty:"No event announcements have been posted here yet. We’ll update this section when dates are confirmed.",eventsDate:"DATE",eventsPlaceholderTitle1:"No event announced yet",eventsPlaceholderDesc1:"The date, location and programme have not been published.",eventsPlaceholderTitle2:"More announcements to come",eventsPlaceholderDesc2:"Details will appear after an official announcement.",eventsStatus:"Awaiting announcement"},
 };
 const icons={
- culture:'<path d="M5 21h14M7 17c-3-1-4-5-2-9m14 9c3-1 4-5 2-9M9 4c0 5-1 7-2 9h10c-1-2-2-4-2-9M12 3v14"/>',
+ culture:'<path d="M12 2.4v18.7M12 5.1c-1.7 2.6-2.1 5.7-2.1 8.4v4.2M12 5.1c1.7 2.6 2.1 5.7 2.1 8.4v4.2M7.1 5.6v7.1c0 2.7 2.1 4.6 4.9 5.9 2.8-1.3 4.9-3.2 4.9-5.9V5.6M4.7 8v5.3c0 3.9 2.4 6.9 7.3 8.1 4.9-1.2 7.3-4.2 7.3-8.1V8M8.4 12.5h7.2M9 20.6h6"/>',
  people:'<circle cx="9" cy="8" r="3"/><circle cx="18" cy="9" r="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3Zm13-8a5 5 0 0 1 5 5v3h-4"/>',
  dialog:'<path d="M20 11a8 8 0 0 1-8 8c-1.2 0-2.3-.25-3.4-.72L4 20l1.6-4.5A8 8 0 1 1 20 11Z"/><path d="M8 9h8m-8 4h5"/>'
 };
@@ -75,7 +75,15 @@ if(pagesMenu){
  });
  document.addEventListener('click',e=>{if(!pagesMenu.contains(e.target))closePages()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePages()});
- pagesMenu.querySelectorAll('.dn-nav-menu a').forEach(a=>a.addEventListener('click',closePages));
+ // Capture clicks before older site handlers can stop propagation.
+ // Closing always occurs even if a link is for the already-active page.
+ pagesMenu.addEventListener('click',e=>{
+  const link=e.target.closest('.dn-nav-menu a');
+  if(!link)return;
+  clearTimeout(closeTimer);
+  pagesMenu.classList.add('is-closing');
+  closeTimer=setTimeout(()=>{pagesMenu.open=false;pagesMenu.classList.remove('is-closing');},280);
+ },true);
 }
 const languageControl=settings.querySelector('.dn-proto-language');
 const languageTrigger=settings.querySelector('.dn-proto-language-trigger');
