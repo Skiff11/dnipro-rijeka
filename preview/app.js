@@ -20,11 +20,11 @@ const strings={
  en:{more:'Discover more',culture:'Culture',cultureDesc:'Preserving and sharing Ukrainian traditions.',people:'Community',peopleDesc:'Bringing together people, friends and ideas.',dialog:'Dialogue',dialogDesc:'Building bridges between Ukraine and Croatia.',contactTitle:'Stay in touch',contactCopy:'Follow our community, concerts and cultural events in Rijeka.',fb:'Our Facebook community',yt:'Our YouTube channel',eventsEyebrow:"LET’S GET TOGETHER",eventsHeading:"Upcoming events",eventsIntroEmpty:"No event announcements have been posted here yet. We’ll update this section when dates are confirmed.",eventsDate:"DATE",eventsPlaceholderTitle1:"No event announced yet",eventsPlaceholderDesc1:"The date, location and programme have not been published.",eventsPlaceholderTitle2:"More announcements to come",eventsPlaceholderDesc2:"Details will appear after an official announcement.",eventsStatus:"Awaiting announcement"},
 };
 const icons={
- culture:'<path d="M12 2.4v18.7M12 5.1c-1.7 2.6-2.1 5.7-2.1 8.4v4.2M12 5.1c1.7 2.6 2.1 5.7 2.1 8.4v4.2M7.1 5.6v7.1c0 2.7 2.1 4.6 4.9 5.9 2.8-1.3 4.9-3.2 4.9-5.9V5.6M4.7 8v5.3c0 3.9 2.4 6.9 7.3 8.1 4.9-1.2 7.3-4.2 7.3-8.1V8M8.4 12.5h7.2M9 20.6h6"/>',
+ culture:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M223 17L217 20L212 27L205 51L204 92L208 153L205 200L191 250L181 272L173 281L162 277L155 270L152 261L155 249L162 242L175 238L157 112L152 93L140 73L127 61L97 45L93 47L94 355L99 357L163 357L169 375L181 395L196 411L220 428L226 428L238 420L263 397L272 384L283 357L352 355L352 47L349 45L318 61L303 76L292 96L270 238L282 241L290 248L293 255L293 264L285 276L278 280L270 280L252 243L241 202L238 176L241 54L237 34L231 23ZM223 29L230 43L233 69L229 141L229 172L232 202L245 251L259 281L266 289L283 287L292 282L300 272L302 265L301 249L292 237L280 231L299 105L311 81L328 65L343 58L343 347L275 349L268 371L258 388L239 408L224 419L208 409L189 390L177 370L170 349L104 348L102 346L102 58L104 57L113 62L129 75L139 88L146 104L165 231L155 236L147 244L143 258L144 267L148 276L155 283L165 288L176 290L185 284L197 260L207 231L214 200L216 135L213 61L216 41ZM267 349L231 348L228 350L228 406L233 406L253 383L264 362ZM254 357L251 368L237 388L236 359L238 357ZM178 349L184 368L196 388L212 405L218 405L218 350L215 348ZM191 357L209 358L208 387L199 376ZM187 301L180 318L179 337L183 340L217 339L218 324L212 312L196 301ZM193 310L204 317L208 323L209 331L188 330L188 323ZM258 300L255 299L247 302L234 311L227 326L228 339L263 340L266 338L265 315ZM252 309L256 317L258 330L237 331L236 328L240 319ZM333 264L313 264L308 277L295 292L269 301L274 321L274 338L331 339L334 337ZM324 272L325 330L284 331L280 307L293 303L305 296L313 287L319 273ZM113 264L112 338L171 338L176 300L160 297L148 290L138 278L134 265L130 263ZM121 272L125 271L132 286L142 297L166 307L163 329L161 331L122 331L120 329ZM223 205L217 217L204 263L193 284L193 289L210 298L222 310L238 296L253 288L253 284L243 267L236 249L225 206ZM223 237L234 270L242 284L223 297L204 284L212 269ZM113 74L111 75L111 252L116 255L131 256L139 239L156 225L138 103L125 85ZM121 95L126 101L132 116L146 211L146 220L133 231L125 247L120 246ZM332 73L313 94L307 105L290 214L290 226L304 236L310 246L311 253L315 256L334 253L334 74ZM325 95L326 244L324 247L320 247L313 232L299 220L314 114L317 105Z"/>',
  people:'<circle cx="9" cy="8" r="3"/><circle cx="18" cy="9" r="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3Zm13-8a5 5 0 0 1 5 5v3h-4"/>',
  dialog:'<path d="M20 11a8 8 0 0 1-8 8c-1.2 0-2.3-.25-3.4-.72L4 20l1.6-4.5A8 8 0 1 1 20 11Z"/><path d="M8 9h8m-8 4h5"/>'
 };
-const ico=name=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+const ico=name=>`<svg viewBox="${name==='culture'?'72 0 303 447':'0 0 24 24'}" aria-hidden="true">${icons[name]}</svg>`;
 const hero=site.querySelector('#hero');
 const content=hero?.querySelector('.hero-content');
 if(content && !content.querySelector('.dn-proto-primary')){
@@ -58,32 +58,56 @@ settings.innerHTML=`<button type="button" class="dn-proto-home" aria-label="На
 header.querySelector('.nav')?.appendChild(settings);
 // The source site's language abbreviations are UA, HR, EN; UK is only the internal locale key.
 // Animate the native Pages details menu before actually removing its open attribute.
+// Close Pages reliably even when legacy hash/router listeners intercept links.
+let dismissPagesMenu=()=>{};
 const pagesMenu=header.querySelector('.dn-nav-pages');
 if(pagesMenu){
  const pagesSummary=pagesMenu.querySelector('.dn-nav-summary');
  let closeTimer=0;
- function closePages(){
-  if(!pagesMenu.open||pagesMenu.classList.contains('is-closing'))return;
-  pagesMenu.classList.add('is-closing');
+ const finishPagesClose=()=>{
   clearTimeout(closeTimer);
-  closeTimer=setTimeout(()=>{pagesMenu.open=false;pagesMenu.classList.remove('is-closing');},280);
+  pagesMenu.open=false;
+  pagesMenu.classList.remove('is-closing');
+  pagesSummary?.setAttribute('aria-expanded','false');
+ };
+ function closePages(){
+  clearTimeout(closeTimer);
+  if(!pagesMenu.open){finishPagesClose();return;}
+  pagesMenu.classList.add('is-closing');
+  pagesSummary?.setAttribute('aria-expanded','false');
+  closeTimer=setTimeout(finishPagesClose,280);
  }
+ dismissPagesMenu=closePages;
+ pagesSummary?.setAttribute('aria-expanded',pagesMenu.open?'true':'false');
  pagesSummary?.addEventListener('click',e=>{
   e.preventDefault();
+  e.stopPropagation();
   if(pagesMenu.open&&!pagesMenu.classList.contains('is-closing'))closePages();
-  else {clearTimeout(closeTimer);pagesMenu.classList.remove('is-closing');pagesMenu.open=true;}
+  else {
+   clearTimeout(closeTimer);
+   pagesMenu.classList.remove('is-closing');
+   pagesMenu.open=true;
+   pagesSummary.setAttribute('aria-expanded','true');
+  }
+ });
+ // Route directly from menu links, then close; do not rely on native <details>
+ // click bubbling, which is intercepted by the original exported site.
+ pagesMenu.querySelectorAll('.dn-nav-menu a').forEach(link=>{
+  link.addEventListener('click',e=>{
+   const hash=link.getAttribute('href')||'';
+   if(hash.startsWith('#')&&order.includes(hash.slice(1))){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const page=hash.slice(1);
+    closePages();
+    go(page);
+   }else closePages();
+  },true);
  });
  document.addEventListener('click',e=>{if(!pagesMenu.contains(e.target))closePages()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePages()});
- // Capture clicks before older site handlers can stop propagation.
- // Closing always occurs even if a link is for the already-active page.
- pagesMenu.addEventListener('click',e=>{
-  const link=e.target.closest('.dn-nav-menu a');
-  if(!link)return;
-  clearTimeout(closeTimer);
-  pagesMenu.classList.add('is-closing');
-  closeTimer=setTimeout(()=>{pagesMenu.open=false;pagesMenu.classList.remove('is-closing');},280);
- },true);
+ window.addEventListener('hashchange',closePages);
+ window.addEventListener('popstate',closePages);
 }
 const languageControl=settings.querySelector('.dn-proto-language');
 const languageTrigger=settings.querySelector('.dn-proto-language-trigger');
@@ -163,6 +187,7 @@ function showContent(id){
  return node;
 }
 function go(id, {instant=false,replace=false}={}){
+ dismissPagesMenu();
  if(!order.includes(id))return;
  const old=active;
  if(id===old && !instant){if(id==='top')window.scrollTo({top:0,behavior:'smooth'});return;}
