@@ -7,9 +7,9 @@ if(!root||!footer||footer.querySelector('#dn-social-feed'))return;
 const facebookUrl='https://www.facebook.com/share/g/1DWaWAJCNk/';
 const youtubeUrl='https://www.youtube.com/@UKPDDnjiproRijeka';
 const translations={
- uk:{eyebrow:'ЗАЛИШАЙМОСЯ НА ЗВ’ЯЗКУ',head:'Ми в соцмережах',facebook:'Facebook · спільнота',youtube:'YouTube · канал',group:'Спільнота «Дніпро» — Рієка',groupNotice:'Це посилання веде на Facebook-групу. Facebook не дозволяє автоматично виводити її два останні дописи через офіційний віджет. Нові публікації можна переглянути безпосередньо в групі.',fbOpen:'Відкрити Facebook ↗',youtubeOpen:'Перейти на YouTube ↗',latest:'Останнє відео',waiting:'Очікуємо першого автоматичного оновлення з YouTube.',missing:'Останнє відео поки не вдалося отримати. Відкрийте канал, щоб побачити нові публікації.',updated:'Оновлено',play:'Відтворити останнє відео',pageFeed:'Публікації Facebook'},
- hr:{eyebrow:'OSTANIMO U KONTAKTU',head:'Pratite nas',facebook:'Facebook · zajednica',youtube:'YouTube · kanal',group:'Zajednica „Dnjipro” — Rijeka',groupNotice:'Ova poveznica vodi na Facebook grupu. Facebook ne dopušta automatski prikaz njezine dvije najnovije objave putem službenog dodatka. Najnovije objave dostupne su u grupi.',fbOpen:'Otvori Facebook ↗',youtubeOpen:'Posjeti YouTube ↗',latest:'Najnoviji video',waiting:'Čekamo prvu automatsku sinkronizaciju s YouTubeom.',missing:'Najnoviji video trenutačno nije dostupan. Otvorite kanal za nove objave.',updated:'Ažurirano',play:'Pokreni najnoviji video',pageFeed:'Objave na Facebooku'},
- en:{eyebrow:'STAY CONNECTED',head:'Follow our community',facebook:'Facebook · community',youtube:'YouTube · channel',group:'Dnipro — Rijeka community',groupNotice:'This link is a Facebook group. Meta does not offer an official way to automatically display its two newest posts on this website. Open the group to see its latest posts.',fbOpen:'Open Facebook ↗',youtubeOpen:'Visit YouTube ↗',latest:'Latest video',waiting:'Waiting for the first automatic YouTube refresh.',missing:'Could not fetch the latest video yet. Visit the channel to see new uploads.',updated:'Updated',play:'Play the latest video',pageFeed:'Facebook posts'}
+ uk:{eyebrow:'ЗАЛИШАЙМОСЯ НА ЗВ’ЯЗКУ',head:'Ми в соцмережах',facebook:'Facebook · спільнота',youtube:'YouTube · канал',group:'Спільнота «Дніпро» — Рієка',groupIntro:'Спільнота української культури в Рієці. Події, новини й спілкування — у нашій Facebook-групі.',groupType:'Група у Facebook',viewGroup:'Переглянути групу ↗',fbOpen:'Відкрити Facebook ↗',youtubeOpen:'Перейти на YouTube ↗',latest:'Останнє відео',waiting:'Очікуємо першого автоматичного оновлення з YouTube.',missing:'Останнє відео поки не вдалося отримати. Відкрийте канал, щоб побачити нові публікації.',updated:'Оновлено',play:'Відтворити останнє відео',pageFeed:'Публікації Facebook'},
+ hr:{eyebrow:'OSTANIMO U KONTAKTU',head:'Pratite nas',facebook:'Facebook · zajednica',youtube:'YouTube · kanal',group:'Zajednica „Dnjipro” — Rijeka',groupIntro:'Zajednica ukrajinske kulture u Rijeci. Događanja, novosti i razgovori nalaze se u našoj Facebook grupi.',groupType:'Facebook grupa',viewGroup:'Pogledaj grupu ↗',fbOpen:'Otvori Facebook ↗',youtubeOpen:'Posjeti YouTube ↗',latest:'Najnoviji video',waiting:'Čekamo prvu automatsku sinkronizaciju s YouTubeom.',missing:'Najnoviji video trenutačno nije dostupan. Otvorite kanal za nove objave.',updated:'Ažurirano',play:'Pokreni najnoviji video',pageFeed:'Objave na Facebooku'},
+ en:{eyebrow:'STAY CONNECTED',head:'Follow our community',facebook:'Facebook · community',youtube:'YouTube · channel',group:'Dnipro — Rijeka community',groupIntro:'A community for Ukrainian culture in Rijeka. Find events, updates and conversations in our Facebook group.',groupType:'Facebook group',viewGroup:'View group ↗',fbOpen:'Open Facebook ↗',youtubeOpen:'Visit YouTube ↗',latest:'Latest video',waiting:'Waiting for the first automatic YouTube refresh.',missing:'Could not fetch the latest video yet. Visit the channel to see new uploads.',updated:'Updated',play:'Play the latest video',pageFeed:'Facebook posts'}
 };
 const hub=document.createElement('section');
 hub.id='dn-social-feed';
@@ -18,11 +18,19 @@ hub.innerHTML=`
  <header class="dn-social-head"><div><span class="dn-social-eyebrow" data-dn-social="eyebrow"></span><h2 data-dn-social="head"></h2></div></header>
  <div class="dn-social-grid">
   <article class="dn-social-card dn-social-card--fb">
-   <div class="dn-social-cover">
-    <span class="dn-social-brand" aria-hidden="true">f</span>
-    <div class="dn-social-cover-text"><span class="dn-social-platform" data-dn-social="facebook"></span><h3 data-dn-social="group"></h3><div class="dn-social-handle">facebook.com · Dnjipro Rijeka</div></div>
+   <div class="dn-social-fb-profile">
+    <a href="${facebookUrl}" target="_blank" rel="noopener noreferrer" class="dn-social-fb-cover" aria-label="Facebook">
+     <span class="dn-social-fb-cover-symbol" aria-hidden="true">Д</span>
+     <span class="dn-social-fb-cover-label">Facebook</span>
+    </a>
+    <div class="dn-social-fb-profile-info">
+     <div class="dn-social-fb-avatar" aria-hidden="true"><img src="../assets/images/800bde911ee5bca5.webp" width="70" height="70" alt="" loading="lazy" /></div>
+     <span class="dn-social-fb-type" data-dn-social="groupType"></span>
+     <h3 class="dn-social-fb-group-title" data-dn-social="group"></h3>
+     <p class="dn-social-fb-intro" data-dn-social="groupIntro"></p>
+     <a class="dn-social-fb-button" href="${facebookUrl}" target="_blank" rel="noopener noreferrer" data-dn-social="viewGroup"></a>
+    </div>
    </div>
-   <div class="dn-social-body"><div class="dn-social-fb-feed"></div><a class="dn-social-link" href="${facebookUrl}" target="_blank" rel="noopener noreferrer" data-dn-social="fbOpen"></a></div>
   </article>
   <article class="dn-social-card dn-social-card--yt">
    <div class="dn-social-cover">
@@ -49,18 +57,6 @@ function render(){
  const l=language(),t=translations[l];
  hub.querySelectorAll('[data-dn-social]').forEach(el=>{const k=el.dataset.dnSocial;if(t[k])el.textContent=t[k]});
  hub.setAttribute('aria-label',t.head);
- const fb=hub.querySelector('.dn-social-fb-feed');
- if(data?.facebook?.type==='page' && /^https:\/\/(www\.)?facebook\.com\//.test(data.facebook.page_url||'')){
-  if(!fb.querySelector('iframe')){
-   fb.replaceChildren();
-   const frame=document.createElement('iframe');frame.className='dn-social-fb-iframe';frame.title=t.pageFeed;
-   const addr=data.facebook.page_url;frame.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(addr)+'&tabs=timeline&width=480&height=440&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=false';
-   frame.loading='lazy';frame.setAttribute('allow','encrypted-media; clipboard-write; web-share');
-   fb.append(frame);
-  } else fb.querySelector('iframe').title=t.pageFeed;
- }else{
-  if(fb.dataset.dnSocialLang!==l){emptyMessage(fb,t.groupNotice);fb.dataset.dnSocialLang=l;}
- }
  const title=hub.querySelector('.dn-social-yt-title'),brand=hub.querySelector('.dn-social-yt-brand');
  if(data?.youtube?.channel_title)title.textContent=data.youtube.channel_title;
  if(data?.youtube?.avatar_url && /^https:\/\//.test(data.youtube.avatar_url) && !brand.querySelector('img')){
