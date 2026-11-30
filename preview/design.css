@@ -579,3 +579,42 @@ body.dn-proto #publicSite #gallery .gallery-grid img{
  body.dn-proto #publicSite #gallery .dn-gallery-archive-link{transition:none!important}
  body.dn-proto #publicSite #gallery .dn-gallery-archive-link:hover{transform:none!important}
 }
+
+
+/* v40 - keep the header emblem immutable while translated labels change width.
+   The brand used to let flexbox shrink its image for one frame. */
+body.dn-proto #publicSite #top .brand{min-width:0!important}
+body.dn-proto #publicSite #top .brand .logo{
+  flex:0 0 52px!important;width:52px!important;height:52px!important;
+  min-width:52px!important;min-height:52px!important;max-width:52px!important;
+  max-height:52px!important;aspect-ratio:1/1!important;
+  transform:none!important;transition:none!important;
+}
+body.dn-proto #publicSite #top .brand .logo img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;aspect-ratio:1/1!important;
+  flex:none!important;transform:none!important;transition:none!important;
+}
+body.dn-proto #publicSite #top .brand>span:last-child{min-width:0;flex:1 1 auto;overflow:hidden}
+body.dn-proto #publicSite #top .brand :is([data-text="brand"],[data-text="brandSub"]){
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.dn-proto #publicSite #top [data-proto-lang-label]{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  width:45px;min-width:45px;white-space:nowrap;
+}
+body.dn-proto #publicSite #top .dn-lang-flag{
+  flex:0 0 21px!important;width:21px!important;height:16px!important;
+}
+@media(max-width:1000px){
+  body.dn-proto #publicSite #top .brand .logo{
+    flex-basis:46px!important;width:46px!important;height:46px!important;
+    min-width:46px!important;min-height:46px!important;max-width:46px!important;max-height:46px!important;
+  }
+}
+@media(max-width:700px){
+  body.dn-proto #publicSite #top .brand .logo{
+    flex-basis:38px!important;width:38px!important;height:38px!important;
+    min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  }
+}
