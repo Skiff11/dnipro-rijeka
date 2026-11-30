@@ -234,7 +234,11 @@ const dnLanguageLayoutMorph=(()=>{
   const nodes=[];
   for(const el of root.querySelectorAll(selector)){
    if(!el.textContent?.trim()||el.closest(skip)||el.closest('[hidden]')||el.getAttribute('aria-hidden')==='true')continue;
-   if(el.querySelector('img,svg,video,canvas,[data-dn-i18n],[data-proto-text],h1,h2,h3,h4,h5,h6,p,a,span,strong,small,li,summary,button,figcaption,label,blockquote'))continue;
+   // A single wave target for the founding page's glass return button.
+   // Don't animate its inner label a second time.
+   const foundationBack=el.matches('#page-istoriya-stvorennya .dn-foundation-back');
+   if(!foundationBack&&el.closest('#page-istoriya-stvorennya .dn-foundation-back'))continue;
+   if(!foundationBack&&el.querySelector('img,svg,video,canvas,[data-dn-i18n],[data-proto-text],h1,h2,h3,h4,h5,h6,p,a,span,strong,small,li,summary,button,figcaption,label,blockquote'))continue;
    const r=el.getBoundingClientRect();
    if(r.width<1||r.height<1||r.bottom<=0||r.top>=height)continue;
    const style=getComputedStyle(el);
@@ -555,8 +559,13 @@ window.dnProtoWaveTranslateCross=(el,lang)=>{
  for(const {node,key} of galleryPageNodes){
   if(node===el){const word=(galleryPageLabels[lang]||galleryPageLabels.uk)[key];node.textContent=word;node.lang=lang;}
  }
- if(localizedBackLabels.includes(el))
-  el.textContent=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
+ const backWords=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
+ if(localizedBackLabels.includes(el))el.textContent=backWords;
+ // Swap the whole glass button's label exactly as the wave crosses it.
+ if(el.matches('#page-istoriya-stvorennya .dn-foundation-back')){
+  const label=el.querySelector('.dn-foundation-back-label');
+  if(label)label.textContent=backWords;
+ }
  const title=site.querySelector('#page-istoriya-stvorennya .dn-foundation-title');
  if(el===title){
   el.textContent=({uk:'Історія створення товариства',hr:'Povijest osnivanja društva',en:'History of the society’s founding'})[lang];
