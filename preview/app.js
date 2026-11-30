@@ -580,7 +580,7 @@ contactPage.hidden=true;
 contactPage.innerHTML='<div class="dn-contact-page-shell"><div class="dn-contact-page-content"></div></div>';
 site.insertBefore(contactPage,site.querySelector(':scope > footer.footer')||null);
 
-let active='top',switching=false,navToken=0;
+let active='top',switching=false,navToken=0,contactExitAnimation=null;
 const currentFromLocation=()=>{
  const x=decodeURIComponent(location.hash||'').replace(/^#/,'');
  return x==='page-contact'?'contact':order.includes(x)?x:'top';
@@ -622,6 +622,9 @@ function showContent(id){
  return node;
 }
 function go(id, {instant=false,replace=false}={}){
+ // Never let a previous Contact exit animation retain its transform when
+ // the page becomes visible again on a rapid swipe or tap.
+ if(contactExitAnimation){contactExitAnimation.cancel();contactExitAnimation=null;}
  dismissPagesMenu();
  if(!order.includes(id))return;
  const old=active;
@@ -639,7 +642,7 @@ function go(id, {instant=false,replace=false}={}){
   if(oldNode?.isConnected){
    if(old==='contact'){
     // The contact sheet exits horizontally, never along the long homepage.
-    oldNode.animate([
+    contactExitAnimation=oldNode.animate([
      {transform:'translate3d(0,0,0)',opacity:1},
      {transform:`translate3d(${forward?-Math.min(430,innerWidth*.8):Math.min(430,innerWidth*.8)}px,0,0)`,opacity:.4}
     ],{duration:215,easing:'cubic-bezier(.36,0,.7,.28)',fill:'forwards'});
@@ -654,6 +657,7 @@ function go(id, {instant=false,replace=false}={}){
  }
  const commit=()=>{
   if(n!==navToken)return;
+  if(contactExitAnimation){contactExitAnimation.cancel();contactExitAnimation=null;}
   if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
   const node=showContent(id);
   if(!reduced&&!instant&&node?.isConnected){
