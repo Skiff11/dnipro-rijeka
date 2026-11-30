@@ -767,5 +767,98 @@ const manualTheme=prototypeThemePreference();
 if(manualTheme)document.body.dataset.siteTheme=manualTheme;
 else followSystem(deviceMode);
 deviceMode.addEventListener?.('change',followSystem);
+
+/* v44 - a once-per-update swipe tutorial for phones; never moves real pages. */
+(function installSwipeCoach(){
+ const key='dnSwipeCoachSeen_20261130_v44';
+ const eligible=()=>innerWidth<=900&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
+ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!eligible())return;
+ try{if(localStorage.getItem(key)==='yes')return}catch(_){if(window.__dnSwipeCoachShown)return}
+ const copy={
+  uk:{eyebrow:'ШВИДКА НАВІГАЦІЯ',title:'Гортайте сторінку жестом',
+   description:'Проведіть пальцем ліворуч або праворуч, щоб швидко переходити між розділами. Усе для вашої зручності.',
+   done:'Зрозуміло',close:'Закрити підказку'},
+  hr:{eyebrow:'BRZA NAVIGACIJA',title:'Istražite stranicu pokretom',
+   description:'Prijeđite prstom ulijevo ili udesno za brzi prijelaz između odjeljaka. Sve za vašu udobnost.',
+   done:'Razumijem',close:'Zatvori savjet'},
+  en:{eyebrow:'QUICK NAVIGATION',title:'Swipe to explore',
+   description:'Swipe left or right to move quickly between sections. Designed to make exploring easier.',
+   done:'Got it',close:'Close hint'}
+ };
+ let readyTimer=0,autoTimer=0,watcher=null,guide=null,launched=false;
+ const cleanObserver=()=>{watcher?.disconnect();watcher=null};
+ function close(){
+  if(!guide)return;
+  clearTimeout(autoTimer);
+  guide.classList.add('is-leaving');
+  guide.setAttribute('aria-hidden','true');
+  const old=guide;guide=null;
+  setTimeout(()=>old.remove(),reduced()?60:520);
+ }
+ function show(){
+  if(launched||!eligible()||document.hidden)return;
+  if(document.getElementById('editor')?.classList.contains('open'))return;
+  launched=true;window.__dnSwipeCoachShown=true;
+  try{localStorage.setItem(key,'yes')}catch(_){}
+  const lang=getLang(),t=copy[lang]||copy.uk;
+  guide=document.createElement('section');
+  guide.className='dn-swipe-coach notranslate';
+  guide.setAttribute('translate','no');
+  guide.setAttribute('role','dialog');
+  guide.setAttribute('aria-modal','true');
+  guide.setAttribute('aria-label',t.title);
+  guide.innerHTML=
+    '<div class="dn-swipe-coach-panel">'+
+      '<button type="button" class="dn-swipe-coach-close" aria-label="'+t.close+'">×</button>'+
+      '<div class="dn-swipe-coach-demonstration" aria-hidden="true">'+
+        '<div class="dn-swipe-coach-orbit"></div>'+
+        '<div class="dn-swipe-coach-rail">'+
+          '<span>'+titles[lang][0]+'</span><span>'+titles[lang][1]+'</span><span>'+titles[lang][2]+'</span>'+
+        '</div>'+
+        '<div class="dn-swipe-coach-line"><span>‹</span><span>›</span></div>'+
+        '<div class="dn-swipe-coach-hand">'+
+          '<svg viewBox="0 0 56 76" width="80" height="108" focusable="false">'+
+            '<defs><linearGradient id="dnSwipeSkin" x1="0" x2="1" y1="0" y2="1">'+
+              '<stop offset="0" stop-color="#fff7ee"/><stop offset="1" stop-color="#e8c6ab"/>'+
+            '</linearGradient></defs>'+
+            '<path d="M20 38V13a5 5 0 0 1 10 0v23-13a5 5 0 0 1 10 0v15-8a5 5 0 0 1 10 0v17c0 15-9 25-24 25h-5c-8 0-13-4-17-11L1 50c-2-6 5-10 9-5l10 12Z"'+
+              ' fill="url(#dnSwipeSkin)" stroke="#b67e63" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'+
+            '<path d="M30 39V29M40 40V35" fill="none" stroke="#cf9e81" stroke-width="1.3" stroke-linecap="round"/>'+
+          '</svg>'+
+        '</div><div class="dn-swipe-coach-touch"></div>'+
+      '</div>'+
+      '<div class="dn-swipe-coach-text">'+
+        '<span class="dn-swipe-coach-kicker">'+t.eyebrow+'</span>'+
+        '<h2>'+t.title+'</h2><p>'+t.description+'</p>'+
+        '<button type="button" class="dn-swipe-coach-done">'+t.done+'</button>'+
+      '</div>'+
+    '</div>';
+  guide.addEventListener('click',event=>{
+   if(event.target===guide||event.target.closest('.dn-swipe-coach-close,.dn-swipe-coach-done'))close();
+  });
+  guide.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){event.preventDefault();close()}
+  });
+  document.body.appendChild(guide);
+  requestAnimationFrame(()=>guide?.classList.add('is-visible'));
+  guide.querySelector('.dn-swipe-coach-done')?.focus({preventScroll:true});
+  autoTimer=setTimeout(close,reduced()?4600:7450);
+ }
+ function afterLoading(){
+  if(launched||readyTimer)return;
+  cleanObserver();
+  // The existing ocean loader fades away over ~1 second.
+  readyTimer=setTimeout(()=>{readyTimer=0;show()},1180);
+ }
+ function check(){if(document.body.classList.contains('dn-loader-complete'))afterLoading()}
+ if(document.body.classList.contains('dn-loader-complete'))afterLoading();
+ else{
+  watcher=new MutationObserver(check);
+  watcher.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pageshow',check,{once:true});
+ }
+})();
+
 window.__dnProto={order,go,setLanguage,version:'reference-prototype-1'};
 })();
