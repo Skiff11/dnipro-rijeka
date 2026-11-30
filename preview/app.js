@@ -211,22 +211,53 @@ const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
- updateGalleryPageLabels(lang);
+ // While the wave travels, text is updated individually at its crossing.
+ // Don't change every header, card and navigation label at the first tick.
+ const waving=site.dataset.dnLanguageWave==='active';
+ if(!waving)updateGalleryPageLabels(lang);
  const backLabel=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
- localizedBackLabels.forEach(node=>{if(node.textContent!==backLabel)node.textContent=backLabel;});
-
- const l=settings.querySelector('[data-proto-lang-label]');if(l)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
+ if(!waving)localizedBackLabels.forEach(node=>{if(node.textContent!==backLabel)node.textContent=backLabel;});
+ const l=settings.querySelector('[data-proto-lang-label]');
+ if(l&&!waving)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
  const home=settings.querySelector('.dn-proto-home');if(home){const title=({uk:'На головну',hr:'Na početnu',en:'Back to home'})[lang];home.setAttribute('aria-label',title);home.setAttribute('title',title);}
- tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
- document.querySelectorAll('[data-proto-text]').forEach(el=>{const key=el.dataset.protoText;if(data[key])el.textContent=data[key]});
+ if(!waving){
+  tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
+  document.querySelectorAll('[data-proto-text]').forEach(el=>{const key=el.dataset.protoText;if(data[key])el.textContent=data[key]});
+ }
  const foundationTitle=site.querySelector('#page-istoriya-stvorennya .dn-foundation-title');
- if(foundationTitle){
-  const titles={uk:'Історія створення товариства',hr:'Povijest osnivanja društva',en:'History of the society’s founding'};
-  foundationTitle.textContent=titles[lang]||titles.uk;
+ if(foundationTitle&&!waving){
+  const heading={uk:'Історія створення товариства',hr:'Povijest osnivanja društva',en:'History of the society’s founding'};
+  foundationTitle.textContent=heading[lang]||heading.uk;
   foundationTitle.lang=lang;
  }
  tabs.setAttribute('aria-label',lang==='en'?'Site navigation':lang==='hr'?'Navigacija web-mjesta':'Навігація сайтом');
 }
+window.dnProtoWaveTranslateCross=(el,lang)=>{
+ if(!el?.isConnected||!site.contains(el)||!strings[lang])return;
+ const data=strings[lang];
+ if(el.matches('[data-proto-text]')){
+  const key=el.dataset.protoText;if(data[key])el.textContent=data[key];
+ }
+ if(el.matches('.dn-proto-tabs button')){
+  const at=order.indexOf(el.dataset.protoNav);
+  if(at>=0)el.textContent=titles[lang][at];
+ }
+ for(const {node,key} of galleryPageNodes){
+  if(node===el){const word=(galleryPageLabels[lang]||galleryPageLabels.uk)[key];node.textContent=word;node.lang=lang;}
+ }
+ if(localizedBackLabels.includes(el))
+  el.textContent=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
+ const title=site.querySelector('#page-istoriya-stvorennya .dn-foundation-title');
+ if(el===title){
+  el.textContent=({uk:'Історія створення товариства',hr:'Povijest osnivanja društva',en:'History of the society’s founding'})[lang];
+  el.lang=lang;
+ }
+ const flag=settings.querySelector('[data-proto-lang-label]');
+ if(el===flag||el.contains(flag)){
+  flag.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
+ }
+};
+window.dnProtoWaveFinalize=()=>setLanguage();
 new MutationObserver(setLanguage).observe(site,{attributes:true,attributeFilter:['data-dn-active-lang']});setLanguage();
 let active='top',switching=false,navToken=0;
 const currentFromLocation=()=>{const x=decodeURIComponent(location.hash||'').replace(/^#/,'');return order.includes(x)?x:'top'};
