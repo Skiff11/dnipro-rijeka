@@ -25,3 +25,20 @@ assert not missing, f'Missing images: {missing[:5]}'
 ET.parse(ROOT / 'sitemap.xml')
 assert (ROOT / '.nojekyll').exists()
 print('SEO STATIC TEST PASSED:', len(images), 'linked assets;', len(html.encode('utf-8')), 'HTML bytes')
+
+# Icon dimensions and alpha channel are critical: favicon must be a round
+# organization's emblem with transparent corners, never a solid white square.
+from PIL import Image
+for icon_path, expected_side in [
+    ("favicon.png", 192),
+    ("assets/icons/favicon-48x48.png", 48),
+    ("assets/icons/favicon-32x32.png", 32),
+    ("assets/icons/android-chrome-192x192.png", 192),
+    ("assets/icons/android-chrome-512x512.png", 512),
+    ("assets/icons/apple-touch-icon.png", 180),
+]:
+    with Image.open(ROOT / icon_path) as logo:
+        assert logo.size == (expected_side, expected_side), icon_path
+        alpha = logo.convert("RGBA").getchannel("A")
+        assert alpha.getpixel((0, 0)) == 0, f"{icon_path} has a square backdrop"
+        assert alpha.getpixel((expected_side // 2, expected_side // 2)) == 255, f"{icon_path} center is transparent"

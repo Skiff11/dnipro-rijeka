@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/seo-build.yml
       - .github/scripts/build_seo.py
+      - .github/scripts/generate_favicons.py
       - .github/scripts/test_seo.py
       - index.html
 permissions:
@@ -19,6 +20,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
+      - name: Generate round transparent emblem icons
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow
+          python3 .github/scripts/generate_favicons.py
       - name: Build optimized HTML, photos and sitemap
         run: python3 .github/scripts/build_seo.py
       - name: Validate SEO site and all image links
@@ -27,7 +32,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html sitemap.xml .nojekyll README-SEO.txt assets/images/
+          git add index.html sitemap.xml .nojekyll README-SEO.txt assets/images/ favicon.png favicon.ico assets/icons/
           if ! git diff --cached --quiet; then
             git commit -m "Publish optimized SEO site and images"
             git push origin HEAD:main
