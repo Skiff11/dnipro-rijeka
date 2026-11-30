@@ -167,6 +167,27 @@ const dnLanguageLayoutMorph=(()=>{
   const after=box.getBoundingClientRect();
   morphBox(box,before,after);
  }
+ function finalize(update){
+  if(typeof update!=='function')return;
+  if(reduce()){update();return}
+  // A handful of labels and translated fields are committed only once the
+  // wave finishes. Animate those too, instead of snapping on its last frame.
+  const boxes=new Map();
+  const viewport=Math.max(1,innerHeight);
+  for(const el of site.querySelectorAll('[data-dn-i18n],[data-proto-text],.dn-proto-tab,.dn-review-close-label,.dn-foundation-title')){
+   if(boxes.size>=72)break;
+   if(el.closest('[hidden],#dnLanguageStore'))continue;
+   const box=boxFor(el);
+   if(!box||records.has(box)||boxes.has(box))continue;
+   const rect=box.getBoundingClientRect();
+   if(rect.width<1||rect.height<1||rect.top>=viewport||rect.bottom<=0)continue;
+   boxes.set(box,rect);
+  }
+  update();
+  for(const [box,before] of boxes){
+   if(box.isConnected)morphBox(box,before,box.getBoundingClientRect());
+  }
+ }
  function finish(){
   // Natural responsive CSS regains control after the last animated element.
   // Also clear no-longer-visible entries when navigation happens mid-wave.
@@ -177,7 +198,7 @@ const dnLanguageLayoutMorph=(()=>{
  window.addEventListener('resize',()=>{
   for(const [el,rec] of records)recover(el,rec);
  },{passive:true});
- return {around,finish};
+ return {around,finalize,finish};
 })();
 
 /* v40: animate only text pixels, never the emblem or text/image containers. */
@@ -245,7 +266,7 @@ const dnLanguageLayoutMorph=(()=>{
    },delay);
   }
   later(()=>{
-   try{hooks?.onComplete?.()}finally{
+   try{dnLanguageLayoutMorph.finalize(()=>hooks?.onComplete?.())}finally{
     dnHeroFluidHeight.changed();
     dnHeroFluidHeight.finish();
     dnLanguageLayoutMorph.finish();
