@@ -25,7 +25,7 @@ hub.innerHTML=`
   <article class="dn-social-card dn-social-card--fb">
    <div class="dn-social-fb-profile">
     <a href="${facebookUrl}" target="_blank" rel="noopener noreferrer" class="dn-social-fb-cover" aria-label="Facebook">
-     <span class="dn-social-fb-cover-symbol" aria-hidden="true">Д</span>
+     <span class="dn-social-fb-cover-symbol" aria-hidden="true">Facebook</span>
      <span class="dn-social-fb-cover-label">Facebook</span>
     </a>
     <div class="dn-social-fb-profile-info">
@@ -42,6 +42,7 @@ hub.innerHTML=`
   </article>
   <article class="dn-social-card dn-social-card--yt">
    <div class="dn-social-cover">
+    <span class="dn-social-yt-cover-word" aria-hidden="true">YouTube</span>
     <span class="dn-social-brand dn-social-yt-brand" aria-hidden="true">▶</span>
     <div class="dn-social-cover-text"><span class="dn-social-platform" data-dn-social="youtube"></span><h3 class="dn-social-yt-title">Дніпро — Рієка</h3><div class="dn-social-handle">@UKPDDnjiproRijeka</div></div>
    </div>

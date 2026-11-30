@@ -442,3 +442,61 @@ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social
   padding:15px 17px 17px!important;
  }
 }
+
+
+/* v39: recognizable social-network wordmarks in both cover headers. */
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover-symbol {
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ position:absolute!important;
+ inset:auto 18px 11px auto!important;
+ right:18px!important;
+ left:auto!important;
+ top:auto!important;
+ bottom:11px!important;
+ font-size:clamp(26px,3.3vw,48px)!important;
+ line-height:1!important;
+ letter-spacing:-.065em!important;
+ font-weight:900!important;
+ font-style:normal!important;
+ white-space:nowrap!important;
+ opacity:.23!important;
+ transform:rotate(-7deg)!important;
+ pointer-events:none!important;
+ z-index:0!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social-cover {
+ isolation:isolate;
+ overflow:hidden!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-yt-cover-word{
+ position:absolute!important;
+ inset:auto 16px 12px auto!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+ font-size:clamp(26px,3.2vw,46px)!important;
+ font-weight:900!important;
+ letter-spacing:-.065em!important;
+ line-height:1!important;
+ white-space:nowrap!important;
+ color:#fff!important;
+ opacity:.15!important;
+ transform:rotate(-7deg);
+ pointer-events:none!important;
+ user-select:none!important;
+ z-index:0!important;
+}
+body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social-cover > :not(.dn-social-yt-cover-word){
+ position:relative;
+ z-index:1;
+}
+@media(max-width:740px){
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-fb-cover-symbol{
+  font-size:clamp(27px,8vw,42px)!important;
+  right:13px!important;
+  bottom:14px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-yt-cover-word{
+  font-size:clamp(26px,7vw,40px)!important;
+  right:11px!important;
+  bottom:11px!important;
+ }
+}
