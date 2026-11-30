@@ -678,199 +678,55 @@ body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-loader-sheen{
 }
 
 
-/* v44 — one-time, soft-glass mobile swipe gesture tutorial */
-body.dn-proto .dn-swipe-coach{
- --sw-panel:rgba(251,253,255,.95);
- --sw-ink:#183458;--sw-muted:#667d9a;--sw-accent:#1b63b6;
- --sw-line:rgba(66,121,190,.18);--sw-pill:rgba(223,236,252,.77);
- position:fixed;inset:0;z-index:2147483500;
- display:grid;place-items:center;box-sizing:border-box;
- padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));
- background:rgba(11,28,53,.39);
- -webkit-backdrop-filter:blur(18px) saturate(90%);
- backdrop-filter:blur(18px) saturate(90%);
- opacity:0;visibility:visible;pointer-events:auto;
- transition:opacity .64s cubic-bezier(.18,.74,.22,1);
- overscroll-behavior:contain;
- touch-action:none;user-select:none;-webkit-user-select:none;
+
+
+/* v46 — Contacts is a real page, not a scroll target in the home footer.
+   It participates in the same horizontal nav transition as every subpage. */
+body.dn-proto #publicSite > #page-contact.dn-contact-page{
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:100%!important;
+ margin:0!important;
+ padding:clamp(18px,3.5vw,44px) clamp(12px,4vw,52px) clamp(38px,5vw,70px)!important;
+ min-height:calc(100dvh - var(--dn-live-header-h,82px) - 95px);
+ background:transparent!important;
+ color:var(--p-ink)!important;
+ overflow-x:clip;
 }
-body.dn-proto .dn-swipe-coach.is-visible{opacity:1}
-body.dn-proto .dn-swipe-coach.is-leaving{opacity:0;pointer-events:none}
-body.dn-proto[data-site-theme="dark"] .dn-swipe-coach{
- --sw-panel:rgba(19,37,62,.96);
- --sw-ink:#eef6ff;--sw-muted:#b2c5e2;--sw-accent:#8cbfff;
- --sw-line:rgba(162,200,248,.22);--sw-pill:rgba(68,106,157,.21);
- background:rgba(3,12,27,.64);
+body.dn-proto #publicSite #page-contact .dn-contact-page-shell{
+ box-sizing:border-box;
+ width:min(1240px,100%);
+ max-width:100%;
+ margin:0 auto;
+ padding:clamp(13px,2vw,24px) 0;
+ min-height:0;
+ border-radius:28px;
+ background:transparent;
 }
-body.dn-proto .dn-swipe-coach-panel{
- position:relative;box-sizing:border-box;isolation:isolate;
- width:min(396px,100%);min-width:0;
- padding:28px 22px 24px;text-align:center;
- border:1px solid var(--sw-line);border-radius:31px;
- background:var(--sw-panel);
- color:var(--sw-ink);
- box-shadow:0 28px 100px rgba(5,24,55,.25),inset 0 1px rgba(255,255,255,.22);
- overflow:hidden;
- transform:translateY(17px) scale(.974);
- transition:transform .78s cubic-bezier(.2,1,.26,1);
+body.dn-proto #publicSite #page-contact .dn-contact-page-content{
+ width:100%;max-width:100%;min-width:0;
 }
-body.dn-proto .dn-swipe-coach.is-visible .dn-swipe-coach-panel{
- transform:translateY(0) scale(1);
+body.dn-proto #publicSite #page-contact #dn-social-feed-contact{
+ width:min(1160px,100%)!important;
+ max-width:100%!important;
+ box-sizing:border-box!important;
+ margin:0 auto 24px!important;
+ padding:0!important;
 }
-body.dn-proto .dn-swipe-coach-panel::before{
- content:"";position:absolute;z-index:-1;pointer-events:none;
- inset:-100px -50px auto;height:250px;
- background:radial-gradient(ellipse at 50% 35%,rgba(127,189,245,.16),transparent 72%);
-}
-body.dn-proto .dn-swipe-coach-close{
- position:absolute;right:15px;top:14px;z-index:6;
- display:grid;place-items:center;width:34px;height:34px;
- border-radius:50%;border:1px solid var(--sw-line);
- background:var(--sw-pill);color:var(--sw-muted);
- font-size:22px;line-height:1;cursor:pointer;
- transition:background .2s ease,transform .2s ease;
-}
-body.dn-proto .dn-swipe-coach-close:active{transform:scale(.94)}
-body.dn-proto .dn-swipe-coach-demonstration{
- position:relative;display:grid;place-items:center;
- width:100%;height:205px;overflow:hidden;pointer-events:none;
- margin:3px 0 4px;isolation:isolate;
-}
-body.dn-proto .dn-swipe-coach-orbit{
- position:absolute;left:50%;top:51%;width:245px;height:140px;
- border-radius:50%;transform:translate(-50%,-50%) rotate(-8deg);
- border:1px solid var(--sw-line);
- background:radial-gradient(ellipse at center,rgba(111,187,244,.10),transparent 72%);
-}
-body.dn-proto .dn-swipe-coach-orbit::before,
-body.dn-proto .dn-swipe-coach-orbit::after{
- content:"";position:absolute;inset:16px 28px;
- border:1px solid var(--sw-line);border-radius:50%;
-}
-body.dn-proto .dn-swipe-coach-orbit::after{
- inset:35px 62px;opacity:.6;
-}
-body.dn-proto .dn-swipe-coach-rail{
- position:absolute;top:32px;left:50%;
- display:flex;align-items:center;justify-content:center;gap:9px;
- width:max-content;white-space:nowrap;
- animation:dnCoachPages 1.8s cubic-bezier(.25,.78,.27,1) .4s 3 both;
-}
-body.dn-proto .dn-swipe-coach-rail span{
- display:inline-flex;align-items:center;justify-content:center;
- min-width:90px;max-width:160px;min-height:35px;
- padding:6px 13px;box-sizing:border-box;
- border:1px solid var(--sw-line);border-radius:999px;
- color:var(--sw-muted);background:var(--sw-pill);
- font-size:11px;font-weight:760;line-height:1.2;
- box-shadow:0 5px 15px rgba(40,78,128,.07);
-}
-body.dn-proto .dn-swipe-coach-rail span:nth-child(2){
- color:var(--sw-ink);border-color:color-mix(in srgb,var(--sw-accent) 40%,var(--sw-line));
- background:color-mix(in srgb,var(--sw-accent) 11%,var(--sw-panel));
-}
-body.dn-proto .dn-swipe-coach-line{
- position:absolute;z-index:1;left:19%;right:19%;bottom:27px;
- display:flex;justify-content:space-between;align-items:center;
- border-bottom:1px dashed color-mix(in srgb,var(--sw-accent) 31%,transparent);
- height:1px;
-}
-body.dn-proto .dn-swipe-coach-line span{
- position:relative;top:0;color:var(--sw-accent);
- font-size:37px;font-weight:300;line-height:.1;opacity:.65;
-}
-body.dn-proto .dn-swipe-coach-hand{
- position:absolute;z-index:4;top:68px;left:calc(50% - 40px);
- display:block;width:80px;height:108px;
- transform-origin:50% 74%;
- filter:drop-shadow(0 11px 11px rgba(37,49,67,.22));
- animation:dnCoachHand 1.8s cubic-bezier(.23,.8,.24,1) .4s 3 both;
- will-change:transform,opacity;
-}
-/* v45: cool blue line-art hand, no skin tones or solid cartoon fill. */
-body.dn-proto .dn-swipe-coach-hand{
- color:var(--sw-accent);
- filter:drop-shadow(0 8px 14px rgba(27,99,182,.18));
-}
-body.dn-proto .dn-swipe-coach-hand svg{width:100%;height:100%;display:block;overflow:visible}
-body.dn-proto .dn-swipe-coach-hand .dn-swipe-hand-outline{
- fill:color-mix(in srgb,var(--sw-accent) 5%,transparent);
- stroke:currentColor;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round;
-}
-body.dn-proto .dn-swipe-coach-hand .dn-swipe-hand-detail{
- fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;
- opacity:.58;
-}
-body.dn-proto .dn-swipe-coach-hand .dn-swipe-hand-glint{
- fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
- opacity:.65;
-}
-body.dn-proto[data-site-theme="dark"] .dn-swipe-coach-hand{
- filter:drop-shadow(0 7px 15px rgba(88,160,247,.18));
-}
-body.dn-proto .dn-swipe-coach-touch{
- position:absolute;z-index:3;top:79px;left:calc(50% - 17px);
- width:34px;height:34px;border:2px solid var(--sw-accent);
- box-sizing:border-box;border-radius:50%;pointer-events:none;
- animation:dnCoachTouch 1.8s ease-in-out .4s 3 both;
-}
-@keyframes dnCoachHand{
- 0%{opacity:0;transform:translate3d(72px,16px,0) rotate(10deg) scale(.93)}
- 15%{opacity:1;transform:translate3d(67px,1px,0) rotate(8deg) scale(1)}
- 26%{opacity:1;transform:translate3d(62px,6px,0) rotate(7deg) scale(.965)}
- 72%{opacity:1;transform:translate3d(-68px,5px,0) rotate(-10deg) scale(.97)}
- 84%{opacity:.96;transform:translate3d(-76px,-6px,0) rotate(-9deg) scale(1.02)}
- 100%{opacity:0;transform:translate3d(-82px,-19px,0) rotate(-8deg) scale(1)}
-}
-@keyframes dnCoachPages{
- 0%,15%{transform:translateX(-43%)}
- 26%{transform:translateX(-44%)}
- 78%,100%{transform:translateX(-59%)}
-}
-@keyframes dnCoachTouch{
- 0%,10%,100%{opacity:0;transform:translate(72px,5px) scale(.25)}
- 24%{opacity:.55;transform:translate(64px,8px) scale(1)}
- 72%{opacity:.35;transform:translate(-68px,8px) scale(1.45)}
- 82%{opacity:0;transform:translate(-76px,6px) scale(1.8)}
-}
-body.dn-proto .dn-swipe-coach-kicker{
- display:block;margin-bottom:10px;color:var(--sw-accent);
- font-size:10px;letter-spacing:.17em;font-weight:850;
-}
-body.dn-proto .dn-swipe-coach-text h2{
- margin:0 0 13px!important;color:var(--sw-ink)!important;
- font-size:clamp(21px,5.8vw,27px)!important;
- line-height:1.16!important;letter-spacing:-.045em;font-weight:840;
-}
-body.dn-proto .dn-swipe-coach-text p{
- max-width:312px;margin:0 auto 21px!important;
- color:var(--sw-muted)!important;font-size:13px!important;
- font-weight:470;line-height:1.65!important;text-wrap:pretty;
-}
-body.dn-proto .dn-swipe-coach-done{
- display:inline-flex;align-items:center;justify-content:center;
- min-height:43px;min-width:128px;padding:11px 22px;
- border-radius:999px;border:1px solid color-mix(in srgb,var(--sw-accent) 36%,var(--sw-line));
- background:color-mix(in srgb,var(--sw-accent) 16%,var(--sw-panel));
- color:var(--sw-ink);font-size:13px;font-weight:780;
- cursor:pointer;transition:background .2s ease,transform .2s ease;
-}
-body.dn-proto .dn-swipe-coach-done:active{transform:scale(.96)}
-body.dn-proto .dn-swipe-coach :is(button):focus-visible{
- outline:3px solid var(--sw-accent)!important;outline-offset:3px!important;
-}
-@media(max-width:380px){
- body.dn-proto .dn-swipe-coach-panel{padding:25px 16px 22px;border-radius:26px}
- body.dn-proto .dn-swipe-coach-demonstration{height:190px}
- body.dn-proto .dn-swipe-coach-hand{top:60px}
+@media(max-width:740px){
+ body.dn-proto #publicSite > #page-contact.dn-contact-page{
+  padding:18px 12px 38px!important;
+  min-height:calc(100dvh - 135px);
+ }
+ body.dn-proto #publicSite #page-contact .dn-contact-page-shell{
+  border-radius:22px;padding:6px 0 0;
+ }
+ body.dn-proto #publicSite #page-contact #dn-social-feed-contact{
+  width:100%!important;
+ }
 }
 @media(prefers-reduced-motion:reduce){
- body.dn-proto .dn-swipe-coach,
- body.dn-proto .dn-swipe-coach-panel,
- body.dn-proto .dn-swipe-coach-hand,
- body.dn-proto .dn-swipe-coach-rail,
- body.dn-proto .dn-swipe-coach-touch{animation:none!important;transition:none!important}
- body.dn-proto .dn-swipe-coach-hand{transform:none;opacity:1}
- body.dn-proto .dn-swipe-coach-rail{transform:translateX(-50%)}
- body.dn-proto .dn-swipe-coach-touch{display:none}
+ body.dn-proto #publicSite > #page-contact.dn-contact-page{
+  scroll-behavior:auto!important;
+ }
 }
