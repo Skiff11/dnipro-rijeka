@@ -567,8 +567,24 @@ window.dnProtoWaveTranslateCross=(el,lang)=>{
 };
 window.dnProtoWaveFinalize=()=>setLanguage();
 new MutationObserver(setLanguage).observe(site,{attributes:true,attributeFilter:['data-dn-active-lang']});setLanguage();
+/* v46: Contact is a genuine routed subpage, not a one-pixel footer anchor.
+   The social feed script renders an independent live copy inside this page,
+   while preserving the original social panels at the bottom of Home. */
+const contactPage=document.createElement('section');
+contactPage.id='page-contact';
+contactPage.className='dn-contact-page';
+contactPage.dataset.subpage='true';
+contactPage.setAttribute('data-label','Контакти');
+contactPage.setAttribute('aria-label','Контакти');
+contactPage.hidden=true;
+contactPage.innerHTML='<div class="dn-contact-page-shell"><div class="dn-contact-page-content"></div></div>';
+site.insertBefore(contactPage,site.querySelector(':scope > footer.footer')||null);
+
 let active='top',switching=false,navToken=0;
-const currentFromLocation=()=>{const x=decodeURIComponent(location.hash||'').replace(/^#/,'');return order.includes(x)?x:'top'};
+const currentFromLocation=()=>{
+ const x=decodeURIComponent(location.hash||'').replace(/^#/,'');
+ return x==='page-contact'?'contact':order.includes(x)?x:'top';
+};
 function selectTab(id,scroll=false){
  active=id;
  site.dataset.dnProtoPage=id;
@@ -584,33 +600,25 @@ function selectTab(id,scroll=false){
   }
  });
 }
-function contactNode(){
- // Resolve at navigation time because social-panel.js creates this after app.js.
- // The legacy #contact marker is a 1px invisible span, never animate it.
- return site.querySelector('#dn-social-feed')||
-  site.querySelector('#contact')||site.querySelector('footer.footer');
-}
 function pageNode(id){
- if(id==='contact')return contactNode();
+ if(id==='contact')return contactPage;
  return id.startsWith('page-')?site.querySelector('#'+CSS.escape(id)):
   site.querySelector('#'+CSS.escape(id==='top'?'hero':id));
 }
-function showContent(id,{instant=false,contactMove=false}={}){
- const hash='#'+(id==='top'?'top':id);
+function showContent(id){
+ const hash='#'+(id==='contact'?'page-contact':id);
  history.pushState(null,'',hash);
  window.dispatchEvent(new Event('hashchange'));
  const node=pageNode(id);
  // For ordinary sections we keep the long homepage intact, just navigate to the section.
  const h=Math.max(80,Math.ceil(header.getBoundingClientRect().height));
  let top=0;
- if(id.startsWith('page-'))top=Math.max(0,window.scrollY+((node?.getBoundingClientRect().top||0)-h-10));
+ if(id.startsWith('page-')||id==='contact')top=Math.max(0,window.scrollY+((node?.getBoundingClientRect().top||0)-h-10));
  else if(id==='top')top=0;
  else if(node)top=Math.max(0,window.scrollY+node.getBoundingClientRect().top-h-12);
- // Let the nearby Gallery/Contact sections ease into place in a single scroll.
- // For distant jumps retain the existing quick wave transition.
- const nearbyContact=contactMove&&!instant &&
-  Math.abs(top-window.scrollY)<Math.max(820,innerHeight*2.15);
- window.scrollTo({top,behavior:nearbyContact&&!prefersReduced()?'smooth':'instant'});
+ // Page contents swap behind the horizontal transition. No vertical easing,
+ // no scrolling toward a footer anchor: both directions work identically.
+ window.scrollTo({top,behavior:'instant'});
  return node;
 }
 function go(id, {instant=false,replace=false}={}){
@@ -628,31 +636,41 @@ function go(id, {instant=false,replace=false}={}){
  if(!reduced && !instant){
   slide.classList.remove('is-running','is-backward');void slide.offsetWidth;
   if(!forward)slide.classList.add('is-backward');slide.classList.add('is-running');
-  // Avoid re-rasterizing large galleries, iframes and embedded social cards.
-  if(!contactMove&&oldNode?.isConnected){
-   const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?
-    (oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;
-   oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},
-    {transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],{duration:180,easing:'ease-out'});
+  if(oldNode?.isConnected){
+   if(old==='contact'){
+    // The contact sheet exits horizontally, never along the long homepage.
+    oldNode.animate([
+     {transform:'translate3d(0,0,0)',opacity:1},
+     {transform:`translate3d(${forward?-Math.min(430,innerWidth*.8):Math.min(430,innerWidth*.8)}px,0,0)`,opacity:.4}
+    ],{duration:215,easing:'cubic-bezier(.36,0,.7,.28)',fill:'forwards'});
+   }else if(!contactMove){
+    const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?
+     (oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;
+    oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},
+     {transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],
+     {duration:180,easing:'ease-out'});
+   }
   }
  }
  const commit=()=>{
   if(n!==navToken)return;
   if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
-  const node=showContent(id,{instant,contactMove});
-  if(!reduced&&!instant&&!contactMove&&node?.isConnected){
+  const node=showContent(id);
+  if(!reduced&&!instant&&node?.isConnected){
    const visual=node.matches('.dn-team-page,.dn-reviews-page')?
     (node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;
-   visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},
-    {transform:'translate3d(0,0,0)',opacity:1}],{duration:540,easing:'cubic-bezier(.22,1,.36,1)'});
+   const distance=id==='contact'?Math.min(430,innerWidth*.8):52;
+   visual.animate([{transform:`translate3d(${forward?distance:-distance}px,0,0)`,opacity:id==='contact'?.78:.64},
+    {transform:'translate3d(0,0,0)',opacity:1}],
+    {duration:contactMove?570:540,easing:'cubic-bezier(.2,.84,.21,1)'});
   }
-  // Keep scroll spy and repeat swipes paused during the contact scroll.
+  // Keep the routed page stable until the horizontal animation has settled.
   if(contactMove&&!reduced&&!instant){
-   setTimeout(()=>{if(n===navToken)switching=false},850);
+   setTimeout(()=>{if(n===navToken)switching=false},580);
   }else switching=false;
   if(replace)history.replaceState(null,'','#'+id);
  };
- if(reduced||instant)commit();else setTimeout(commit,145);
+ if(reduced||instant)commit();else setTimeout(commit,contactMove&&old==='contact'?225:145);
 }
 window.dnProtoNavigate=go;
 const savedHash=currentFromLocation();selectTab(savedHash,false);
@@ -700,12 +718,13 @@ window.addEventListener('scroll',()=>{
   if(site.dataset.dnActivePage?.startsWith('page-'))return;
   const limit=header.getBoundingClientRect().bottom+58;
   let choice='top';
-  for(const id of ['about','news','events','gallery','contact']){
-   const e=id==='contact'?contactNode():site.querySelector('#'+id);
+  for(const id of ['about','news','events','gallery']){
+   const e=site.querySelector('#'+id);
    if(e&&e.getBoundingClientRect().top<=limit)choice=id;
   }
-  const c=contactNode();
-  if(c && (c.getBoundingClientRect().top<=limit+12 || (location.hash==='#contact' && c.getBoundingClientRect().top<innerHeight-45)))choice='contact';
+  // On the homepage the original social panels are still a normal section.
+  const c=site.querySelector(':scope > footer.footer #dn-social-feed');
+  if(c&&c.getBoundingClientRect().top<=limit+12)choice='contact';
   if(choice!==active)selectTab(choice,false);
  });
 },{passive:true});
@@ -767,116 +786,6 @@ const manualTheme=prototypeThemePreference();
 if(manualTheme)document.body.dataset.siteTheme=manualTheme;
 else followSystem(deviceMode);
 deviceMode.addEventListener?.('change',followSystem);
-
-/* v44 - a once-per-update swipe tutorial for phones; never moves real pages. */
-(function installSwipeCoach(){
- const key='dnSwipeCoachSeen_20261130_v45';
- const eligible=()=>innerWidth<=900&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
- const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!eligible())return;
- try{if(localStorage.getItem(key)==='yes')return}catch(_){if(window.__dnSwipeCoachShown)return}
- const copy={
-  uk:{eyebrow:'ШВИДКА НАВІГАЦІЯ',title:'Гортайте сторінку жестом',
-   description:'Проведіть пальцем ліворуч або праворуч, щоб швидко переходити між розділами. Усе для вашої зручності.',
-   done:'Зрозуміло',close:'Закрити підказку'},
-  hr:{eyebrow:'BRZA NAVIGACIJA',title:'Istražite stranicu pokretom',
-   description:'Prijeđite prstom ulijevo ili udesno za brzi prijelaz između odjeljaka. Sve za vašu udobnost.',
-   done:'Razumijem',close:'Zatvori savjet'},
-  en:{eyebrow:'QUICK NAVIGATION',title:'Swipe to explore',
-   description:'Swipe left or right to move quickly between sections. Designed to make exploring easier.',
-   done:'Got it',close:'Close hint'}
- };
- let readyTimer=0,autoTimer=0,watcher=null,guide=null,launched=false;
- const cleanObserver=()=>{watcher?.disconnect();watcher=null};
- function close(){
-  if(!guide)return;
-  clearTimeout(autoTimer);
-  guide.classList.add('is-leaving');
-  guide.setAttribute('aria-hidden','true');
-  const old=guide;guide=null;
-  setTimeout(()=>old.remove(),reduced()?60:520);
- }
- function show(){
-  if(launched||!eligible()||document.hidden)return;
-  if(document.getElementById('editor')?.classList.contains('open'))return;
-  launched=true;window.__dnSwipeCoachShown=true;
-  try{localStorage.setItem(key,'yes')}catch(_){}
-  const lang=getLang(),t=copy[lang]||copy.uk;
-  guide=document.createElement('section');
-  guide.className='dn-swipe-coach notranslate';
-  guide.setAttribute('translate','no');
-  guide.setAttribute('role','dialog');
-  guide.setAttribute('aria-modal','true');
-  guide.setAttribute('aria-label',t.title);
-  guide.innerHTML=
-    '<div class="dn-swipe-coach-panel">'+
-      '<button type="button" class="dn-swipe-coach-close" aria-label="'+t.close+'">×</button>'+
-      '<div class="dn-swipe-coach-demonstration" aria-hidden="true">'+
-        '<div class="dn-swipe-coach-orbit"></div>'+
-        '<div class="dn-swipe-coach-rail">'+
-          '<span>'+titles[lang][0]+'</span><span>'+titles[lang][1]+'</span><span>'+titles[lang][2]+'</span>'+
-        '</div>'+
-        '<div class="dn-swipe-coach-line"><span>‹</span><span>›</span></div>'+
-        '<div class="dn-swipe-coach-hand">'+
-          '<svg class="dn-swipe-coach-hand-icon" viewBox="0 0 56 76" width="80" height="108" focusable="false">'+
-            '<path class="dn-swipe-hand-outline" d="M20 38V13a5 5 0 0 1 10 0v23-13a5 5 0 0 1 10 0v15-8a5 5 0 0 1 10 0v17c0 15-9 25-24 25h-5c-8 0-13-4-17-11L1 50c-2-6 5-10 9-5l10 12Z"/>'+
-            '<path class="dn-swipe-hand-detail" d="M30 39V29M40 40V35M20 57v-8"/>'+
-            '<path class="dn-swipe-hand-glint" d="M16 10l-4-5M13 18H6M35 6l3-5"/>'+
-          '</svg>'+
-        '</div><div class="dn-swipe-coach-touch"></div>'+
-      '</div>'+
-      '<div class="dn-swipe-coach-text">'+
-        '<span class="dn-swipe-coach-kicker">'+t.eyebrow+'</span>'+
-        '<h2>'+t.title+'</h2><p>'+t.description+'</p>'+
-        '<button type="button" class="dn-swipe-coach-done">'+t.done+'</button>'+
-      '</div>'+
-    '</div>';
-  // Visitors may try the gesture immediately: dismiss and apply that swipe.
-  let touch=null;
-  guide.addEventListener('pointerdown',event=>{
-   if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;
-   touch={x:event.clientX,y:event.clientY};
-  },{passive:true});
-  guide.addEventListener('pointerup',event=>{
-   if(!touch)return;
-   const dx=event.clientX-touch.x,dy=event.clientY-touch.y;
-   touch=null;
-   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-   const next=order.indexOf(active)+(dx<0?1:-1);
-   close();
-   if(next>=0&&next<order.length)go(order[next]);
-  },{passive:true});
-  guide.addEventListener('pointercancel',()=>{touch=null},{passive:true});
-  guide.addEventListener('click',event=>{
-   if(event.target===guide||event.target.closest('.dn-swipe-coach-close,.dn-swipe-coach-done'))close();
-  });
-  guide.addEventListener('keydown',event=>{
-   if(event.key==='Escape'){event.preventDefault();close()}
-  });
-  document.body.appendChild(guide);
-  requestAnimationFrame(()=>guide?.classList.add('is-visible'));
-  guide.querySelector('.dn-swipe-coach-done')?.focus({preventScroll:true});
-  autoTimer=setTimeout(close,reduced()?4600:7450);
- }
- function afterLoading(){
-  if(launched||readyTimer)return;
-  cleanObserver();
-  // The existing ocean loader fades away over ~1 second.
-  readyTimer=setTimeout(()=>{readyTimer=0;show()},1180);
- }
- function check(){if(document.body.classList.contains('dn-loader-complete'))afterLoading()}
- document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&!launched&&!guide&&document.body.classList.contains('dn-loader-complete')){
-   afterLoading();
-  }
- });
- if(document.body.classList.contains('dn-loader-complete'))afterLoading();
- else{
-  watcher=new MutationObserver(check);
-  watcher.observe(document.body,{attributes:true,attributeFilter:['class']});
-  window.addEventListener('pageshow',check,{once:true});
- }
-})();
 
 window.__dnProto={order,go,setLanguage,version:'reference-prototype-1'};
 })();
