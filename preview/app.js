@@ -332,7 +332,21 @@ function updateGalleryPageLabels(lang){
  for(const {node,key} of galleryPageNodes){if(node.textContent!==words[key])node.textContent=words[key];node.lang=lang}
 }
 
-const localizedBackLabels=[...site.querySelectorAll('.dn-review-back-label,.dn-team-back-label,.dn-history-back-label')];
+/* Foundation back links originally used CSS-controlled locale spans.
+   One authoritative label prevents the Croatian or English text from surviving UA. */
+const foundationBackLabels=[...site.querySelectorAll('#page-istoriya-stvorennya a[href="#top"]')]
+ .filter(link=>link.querySelector('[data-dn-foundation-ui]'))
+ .map(link=>{
+  const label=document.createElement('span');
+  label.className='dn-foundation-back-label';
+  label.textContent='← На головну';
+  link.replaceChildren(label);
+  return label;
+ });
+const localizedBackLabels=[
+ ...site.querySelectorAll('.dn-review-back-label,.dn-team-back-label,.dn-history-back-label'),
+ ...foundationBackLabels
+];
 for(const label of localizedBackLabels){
  label.removeAttribute('data-dn-i18n');
  label.removeAttribute('data-dn-i18n-original');
@@ -453,6 +467,7 @@ settings.addEventListener('click',e=>{
   paintLangBadge(lang);
   const existing=document.querySelector('#dnNativeLanguageMenu [data-dn-native-lang="'+lang+'"]');
   if(existing)existing.click();
+  else if(typeof window.dnAutoTranslateSwitch==='function')window.dnAutoTranslateSwitch(lang);
   else {try{localStorage.setItem('dnLanguageSelected',lang)}catch(_){}}
  }
  if(e.target.closest('.dn-proto-theme')){
