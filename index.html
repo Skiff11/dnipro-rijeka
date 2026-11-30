@@ -6699,10 +6699,10 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
      return true;
    });
  }
- function motion(root,code){
-   if(!root||reduced())return;
+ function motion(root,code,hooks){
+   if(!root)return;
    const fx=settings(root);stop(root);
-   if(fx.transition==='instant')return;
+   if(reduced()||fx.transition==='instant'){hooks?.onComplete?.();return;}
    const canvas=root.id==='previewFrame'?document.querySelector('.ed-canvas'):null;
    const vr=canvas?canvas.getBoundingClientRect():{top:0,bottom:window.innerHeight};
    const top=Math.max(0,vr.top),bottom=Math.min(window.innerHeight,vr.bottom);
@@ -6730,16 +6730,20 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
        const leave=animate(el,[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:blur}],{duration:fadeOut,easing:'ease-in',fill:'forwards'});
        const changeTimer=setTimeout(()=>{
          if(running.get(root)!==task||!el.isConnected){leave?.cancel();return;}
+         // The previous language stays intact until this line is covered by
+         // the wave. Swap its actual translation while opacity is zero.
+         try{hooks?.onCross?.(el);}catch(err){console.warn('Language wave text swap:',err);}
          leave?.cancel();
-         // In v10.14 the translated text was inserted HERE. With GTranslate,
-         // the provider changes text independently; never inject false translations.
          animate(el,[{opacity:0,filter:blur,transform:enterFrom},{opacity:1,filter:'blur(0px)',transform:'translateY(0)'}],{duration:fadeIn,easing:'cubic-bezier(.2,.75,.2,1)'});
        },fadeOut);
        task.timers.push(changeTimer);
      },delay);
      task.timers.push(outTimer);
    }
-   task.timers.push(setTimeout(()=>{if(running.get(root)===task)stop(root);},fx.duration+110));
+   task.timers.push(setTimeout(()=>{
+     if(running.get(root)!==task)return;
+     try{hooks?.onComplete?.();}finally{stop(root);}
+   },fx.duration+110));
  }
  window.dnPlayLanguageFx=motion;
  // The old language editor was retired after the move to machine translation.
@@ -6816,7 +6820,7 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
    +'<button type="button" data-dn-native-lang="hr">🇭🇷 HR · Hrvatski</button>'
    +'<button type="button" data-dn-native-lang="en">🇬🇧 EN · English</button>'
    +'</div></div>';
- const sourceTexts=new WeakMap(), jobs=new Map();
+ const sourceTexts=new WeakMap(), jobs=new Map(), pendingRoots=new WeakSet();
  let current='uk', budget=3800, failing=false, scanTimer=null, dock,button,menu;
  const canFetch=/^https?:$/.test(location.protocol);
  const utf8Length=s=>new TextEncoder().encode(s).length;
@@ -6849,15 +6853,16 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
    return null;
  }
  function translatedCount(root,lang){let ok=0;for(const e of textElements(root)){const s=getSource(e).uk;if(localTranslation(s,lang)!=null)ok++;}return ok;}
+ function applyElement(e,lang){
+   const s=getSource(e);
+   if(lang==='uk'){if(e.innerHTML!==s.html)e.innerHTML=s.html;return;}
+   const translated=localTranslation(s.uk,lang);
+   if(translated!=null && e.textContent!==translated){
+     e.textContent=translated;e.style.whiteSpace=s.uk.includes('\n')?'pre-line':e.style.whiteSpace;
+   }else if(translated==null && e.textContent!==s.uk){e.textContent=s.uk;}
+ }
  function apply(root,lang){
-   for(const e of textElements(root)){
-     const s=getSource(e);
-     if(lang==='uk'){if(e.innerHTML!==s.html)e.innerHTML=s.html;continue;}
-     const translated=localTranslation(s.uk,lang);
-     if(translated!=null && e.textContent!==translated){
-       e.textContent=translated;e.style.whiteSpace=s.uk.includes('\n')?'pre-line':e.style.whiteSpace;
-     }else if(translated==null && e.textContent!==s.uk){e.textContent=s.uk;}
-   }
+   for(const e of textElements(root))applyElement(e,lang);
    root.dataset.dnActiveLang=lang;
  }
  function readyForRequests(el){
@@ -6911,9 +6916,9 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
        if(translated&&translated!==src){
          dictionary[src]??={};dictionary[src][lang]=translated;
          try{localStorage.setItem('dnMT_22_'+lang+'_'+key(src),translated);}catch(_){}
-         if(current===lang)apply(site,lang);
+         if(current===lang&&!pendingRoots.has(site))apply(site,lang);
          const preview=document.getElementById('previewFrame');
-         if(preview?.dataset.dnActiveLang===lang)apply(preview,lang);
+         if(preview?.dataset.dnActiveLang===lang&&!pendingRoots.has(preview))apply(preview,lang);
        }
      }catch(err){failing=true;queue=[];showNotice('Автопереклад зараз недоступний. Показано збережені переклади; український текст залишається там, де перекладу ще немає.');}
    }
@@ -7084,17 +7089,42 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
    if(!langs.includes(lang))return false;
    const root=preview?document.getElementById('previewFrame'):site;
    if(!root)return false;
-   if(!preview){current=lang;updateLabel(lang);}
-   const commit=()=>{apply(root,lang);if(!preview)scheduleMissing();};
-   // The foundation article is not a set of translated data-dn-i18n nodes;
-   // it has three original, authored articles. Animate their actual swap.
-   if(motion&&foundationWave(root,lang,commit)){
-     if(document.body.classList.contains('dn-loader-complete'))window.dnPlayLanguageFx?.(root,lang);
-     return true;
-   }
+   const previous=preview?root.dataset.dnActiveLang:current;
+   const store=root.querySelector('#dnLanguageStore')||site.querySelector('#dnLanguageStore');
+   const transition=store?.dataset.dnLanguageTransition||'wave';
+   const animate=motion&&document.body.classList.contains('dn-loader-complete')&&
+     !window.matchMedia('(prefers-reduced-motion: reduce)').matches&&
+     transition!=='instant'&&typeof window.dnPlayLanguageFx==='function';
    cancelFoundation(root);
-   if(motion&&document.body.classList.contains('dn-loader-complete'))window.dnPlayLanguageFx?.(root,lang);
-   commit();
+   if(!preview)current=lang;
+   const finish=()=>{
+     pendingRoots.delete(root);
+     apply(root,lang);
+     if(!preview){updateLabel(lang);scheduleMissing();}
+   };
+   if(!animate||(previous===lang&&!pendingRoots.has(root))){
+     // Startup, reduced motion and repeated selection remain instant.
+     window.dnCancelLanguageWave?.(root);
+     finish();return true;
+   }
+   pendingRoots.add(root);
+   let structureCommitted=false;
+   const commitStructure=()=>{
+     if(structureCommitted)return;
+     structureCommitted=true;
+     root.dataset.dnActiveLang=lang;
+     if(!preview)updateLabel(lang);
+   };
+   // The foundation page keeps its dedicated article transition; its CSS
+   // language switch occurs only when the outgoing article has faded.
+   const foundationAnimated=foundationWave(root,lang,commitStructure);
+   window.dnPlayLanguageFx(root,lang,{
+     onCross(el){
+       if(!foundationAnimated)commitStructure();
+       if(el.matches?.('[data-dn-i18n]'))applyElement(el,lang);
+     },
+     onComplete(){commitStructure();finish();}
+   });
    return true;
  }
  function attachDock(){
