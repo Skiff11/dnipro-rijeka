@@ -580,7 +580,7 @@ contactPage.hidden=true;
 contactPage.innerHTML='<div class="dn-contact-page-shell"><div class="dn-contact-page-content"></div></div>';
 site.insertBefore(contactPage,site.querySelector(':scope > footer.footer')||null);
 
-let active='top',switching=false,navToken=0,contactExitAnimation=null;
+let active='top',switching=false,navToken=0;
 const currentFromLocation=()=>{
  const x=decodeURIComponent(location.hash||'').replace(/^#/,'');
  return x==='page-contact'?'contact':order.includes(x)?x:'top';
@@ -622,9 +622,6 @@ function showContent(id){
  return node;
 }
 function go(id, {instant=false,replace=false}={}){
- // Never let a previous Contact exit animation retain its transform when
- // the page becomes visible again on a rapid swipe or tap.
- if(contactExitAnimation){contactExitAnimation.cancel();contactExitAnimation=null;}
  dismissPagesMenu();
  if(!order.includes(id))return;
  const old=active;
@@ -635,46 +632,33 @@ function go(id, {instant=false,replace=false}={}){
  const reduced=prefersReduced();
  selectTab(id,true);
  switching=true;
- const contactMove=id==='contact'||old==='contact';
+ // One shared transition for every route, including Contacts in both directions.
  if(!reduced && !instant){
   slide.classList.remove('is-running','is-backward');void slide.offsetWidth;
   if(!forward)slide.classList.add('is-backward');slide.classList.add('is-running');
   if(oldNode?.isConnected){
-   if(old==='contact'){
-    // The contact sheet exits horizontally, never along the long homepage.
-    contactExitAnimation=oldNode.animate([
-     {transform:'translate3d(0,0,0)',opacity:1},
-     {transform:`translate3d(${forward?-Math.min(430,innerWidth*.8):Math.min(430,innerWidth*.8)}px,0,0)`,opacity:.4}
-    ],{duration:215,easing:'cubic-bezier(.36,0,.7,.28)',fill:'forwards'});
-   }else if(!contactMove){
-    const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?
-     (oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;
-    oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},
-     {transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],
-     {duration:180,easing:'ease-out'});
-   }
+   const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?
+    (oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;
+   oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},
+    {transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],
+    {duration:180,easing:'ease-out'});
   }
  }
  const commit=()=>{
   if(n!==navToken)return;
-  if(contactExitAnimation){contactExitAnimation.cancel();contactExitAnimation=null;}
   if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
   const node=showContent(id);
   if(!reduced&&!instant&&node?.isConnected){
    const visual=node.matches('.dn-team-page,.dn-reviews-page')?
     (node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;
-   const distance=id==='contact'?Math.min(430,innerWidth*.8):52;
-   visual.animate([{transform:`translate3d(${forward?distance:-distance}px,0,0)`,opacity:id==='contact'?.78:.64},
+   visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},
     {transform:'translate3d(0,0,0)',opacity:1}],
-    {duration:contactMove?570:540,easing:'cubic-bezier(.2,.84,.21,1)'});
+    {duration:540,easing:'cubic-bezier(.22,1,.36,1)'});
   }
-  // Keep the routed page stable until the horizontal animation has settled.
-  if(contactMove&&!reduced&&!instant){
-   setTimeout(()=>{if(n===navToken)switching=false},580);
-  }else switching=false;
+  switching=false;
   if(replace)history.replaceState(null,'','#'+id);
  };
- if(reduced||instant)commit();else setTimeout(commit,contactMove&&old==='contact'?225:145);
+ if(reduced||instant)commit();else setTimeout(commit,145);
 }
 window.dnProtoNavigate=go;
 const savedHash=currentFromLocation();selectTab(savedHash,false);
