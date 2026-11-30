@@ -770,7 +770,7 @@ deviceMode.addEventListener?.('change',followSystem);
 
 /* v44 - a once-per-update swipe tutorial for phones; never moves real pages. */
 (function installSwipeCoach(){
- const key='dnSwipeCoachSeen_20261130_v44';
+ const key='dnSwipeCoachSeen_20261130_v45';
  const eligible=()=>innerWidth<=900&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!eligible())return;
@@ -818,13 +818,10 @@ deviceMode.addEventListener?.('change',followSystem);
         '</div>'+
         '<div class="dn-swipe-coach-line"><span>‹</span><span>›</span></div>'+
         '<div class="dn-swipe-coach-hand">'+
-          '<svg viewBox="0 0 56 76" width="80" height="108" focusable="false">'+
-            '<defs><linearGradient id="dnSwipeSkin" x1="0" x2="1" y1="0" y2="1">'+
-              '<stop offset="0" stop-color="#fff7ee"/><stop offset="1" stop-color="#e8c6ab"/>'+
-            '</linearGradient></defs>'+
-            '<path d="M20 38V13a5 5 0 0 1 10 0v23-13a5 5 0 0 1 10 0v15-8a5 5 0 0 1 10 0v17c0 15-9 25-24 25h-5c-8 0-13-4-17-11L1 50c-2-6 5-10 9-5l10 12Z"'+
-              ' fill="url(#dnSwipeSkin)" stroke="#b67e63" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'+
-            '<path d="M30 39V29M40 40V35" fill="none" stroke="#cf9e81" stroke-width="1.3" stroke-linecap="round"/>'+
+          '<svg class="dn-swipe-coach-hand-icon" viewBox="0 0 56 76" width="80" height="108" focusable="false">'+
+            '<path class="dn-swipe-hand-outline" d="M20 38V13a5 5 0 0 1 10 0v23-13a5 5 0 0 1 10 0v15-8a5 5 0 0 1 10 0v17c0 15-9 25-24 25h-5c-8 0-13-4-17-11L1 50c-2-6 5-10 9-5l10 12Z"/>'+
+            '<path class="dn-swipe-hand-detail" d="M30 39V29M40 40V35M20 57v-8"/>'+
+            '<path class="dn-swipe-hand-glint" d="M16 10l-4-5M13 18H6M35 6l3-5"/>'+
           '</svg>'+
         '</div><div class="dn-swipe-coach-touch"></div>'+
       '</div>'+
