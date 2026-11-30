@@ -692,6 +692,7 @@ body.dn-proto .dn-swipe-coach{
  opacity:0;visibility:visible;pointer-events:auto;
  transition:opacity .64s cubic-bezier(.18,.74,.22,1);
  overscroll-behavior:contain;
+ touch-action:none;user-select:none;-webkit-user-select:none;
 }
 body.dn-proto .dn-swipe-coach.is-visible{opacity:1}
 body.dn-proto .dn-swipe-coach.is-leaving{opacity:0;pointer-events:none}
