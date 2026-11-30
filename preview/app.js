@@ -42,6 +42,29 @@ for(const entry of [
  if(extra){extra.classList.add('dn-proto-banner-note');banner.insertAdjacentElement('afterend',extra);}
  if(entry[3])banner.querySelector(entry[3])?.remove();
 }
+
+/* Gallery subpage is renamed, while the original permanent hash stays valid. */
+const galleryPageLabels={
+ uk:{title:'Галерея організації',link:'Переглянути галерею ↗'},
+ hr:{title:'Galerija udruge',link:'Pogledaj galeriju ↗'},
+ en:{title:'Organization gallery',link:'View gallery ↗'}
+};
+const galleryPageNodes=[
+ ['#page-istoriya-orhanizatsiyi .dn-history-heading','title'],
+ ['.dn-nav-menu a[href="#page-istoriya-orhanizatsiyi"]','title'],
+ ['#news [data-text="newsTitle1"]','title'],
+ ['#news [data-text="newsLink1"]','link'],
+ ['.dn-hero-subpage-link[href="#page-istoriya-orhanizatsiyi"]','title']
+].flatMap(([selector,key])=>Array.from(site.querySelectorAll(selector),node=>({node,key})));
+for(const {node} of galleryPageNodes){
+ for(const attr of ['data-dn-i18n','data-dn-i18n-original','data-dn-i18n-base-html'])node.removeAttribute(attr);
+ node.classList.add('notranslate');node.setAttribute('translate','no');
+}
+function updateGalleryPageLabels(lang){
+ const words=galleryPageLabels[lang]||galleryPageLabels.uk;
+ for(const {node,key} of galleryPageNodes){if(node.textContent!==words[key])node.textContent=words[key];node.lang=lang}
+}
+
 const localizedBackLabels=[...site.querySelectorAll('.dn-review-back-label,.dn-team-back-label,.dn-history-back-label')];
 for(const label of localizedBackLabels){
  label.removeAttribute('data-dn-i18n');
@@ -53,14 +76,14 @@ for(const label of localizedBackLabels){
 
 const order=['top','about','news','events','gallery','contact','page-istoriya-orhanizatsiyi','page-uchasnyky-orhanizatsiyi','page-page-1793893457291','page-istoriya-stvorennya'];
 const titles={
- uk:['Головна','Про нас','Новини','Події','Галерея','Контакти','Історія','Учасники','Відгуки','Заснування'],
- hr:['Početna','O nama','Novosti','Događaji','Galerija','Kontakt','Povijest','Članovi','Osvrti','Osnivanje'],
- en:['Home','About','News','Events','Gallery','Contact','History','Members','Reviews','Founding']
+ uk:['Головна','Про нас','Новини','Події','Галерея','Контакти','Галерея організації','Учасники','Відгуки','Заснування'],
+ hr:['Početna','O nama','Novosti','Događaji','Galerija','Kontakt','Galerija udruge','Članovi','Osvrti','Osnivanje'],
+ en:['Home','About','News','Events','Gallery','Contact','Organization gallery','Members','Reviews','Founding']
 };
 const strings={
- uk:{more:'Дізнатись більше',culture:'Культура',cultureDesc:'Зберігаємо і поширюємо українські традиції.',people:'Спільнота',peopleDesc:'Обʼєднуємо людей, друзів і нові ідеї.',dialog:'Діалог',dialogDesc:'Будуємо міст між Україною та Хорватією.',contactTitle:'Залишаймося на звʼязку',contactCopy:'Стежте за новинами спільноти, концертами й культурними подіями в Рієці.',fb:'Наша Facebook-спільнота',yt:'Наш YouTube-канал',eventsEyebrow:"БУДЬМО РАЗОМ",eventsHeading:"Найближчі події",eventsIntroEmpty:"Наразі анонсів немає на сайті. Коли з’являться підтверджені дати, ми оновимо цей розділ.",eventsDate:"ДАТА",eventsPlaceholderTitle1:"Подію ще не анонсовано",eventsPlaceholderDesc1:"Дата, місце та програма поки не вказані.",eventsPlaceholderTitle2:"Очікуємо нових подій",eventsPlaceholderDesc2:"Інформація з’явиться після офіційного оголошення.",eventsStatus:"Очікуємо анонсу"},
- hr:{more:'Saznajte više',culture:'Kultura',cultureDesc:'Čuvamo i širimo ukrajinsku tradiciju.',people:'Zajednica',peopleDesc:'Povezujemo ljude, prijatelje i ideje.',dialog:'Dijalog',dialogDesc:'Gradimo most između Ukrajine i Hrvatske.',contactTitle:'Ostanimo u kontaktu',contactCopy:'Pratite novosti, koncerte i kulturna događanja u Rijeci.',fb:'Naša Facebook zajednica',yt:'Naš YouTube kanal',eventsEyebrow:"BUDIMO ZAJEDNO",eventsHeading:"Nadolazeća događanja",eventsIntroEmpty:"Najave događanja još nisu objavljene na stranici. Ovaj odjeljak ažurirat ćemo kada datumi budu potvrđeni.",eventsDate:"DATUM",eventsPlaceholderTitle1:"Događaj još nije najavljen",eventsPlaceholderDesc1:"Datum, mjesto i program zasad nisu objavljeni.",eventsPlaceholderTitle2:"Čekamo nove najave",eventsPlaceholderDesc2:"Informacije će biti dodane nakon službene najave.",eventsStatus:"Najava uskoro"},
- en:{more:'Discover more',culture:'Culture',cultureDesc:'Preserving and sharing Ukrainian traditions.',people:'Community',peopleDesc:'Bringing together people, friends and ideas.',dialog:'Dialogue',dialogDesc:'Building bridges between Ukraine and Croatia.',contactTitle:'Stay in touch',contactCopy:'Follow our community, concerts and cultural events in Rijeka.',fb:'Our Facebook community',yt:'Our YouTube channel',eventsEyebrow:"LET’S GET TOGETHER",eventsHeading:"Upcoming events",eventsIntroEmpty:"No event announcements have been posted here yet. We’ll update this section when dates are confirmed.",eventsDate:"DATE",eventsPlaceholderTitle1:"No event announced yet",eventsPlaceholderDesc1:"The date, location and programme have not been published.",eventsPlaceholderTitle2:"More announcements to come",eventsPlaceholderDesc2:"Details will appear after an official announcement.",eventsStatus:"Awaiting announcement"},
+ uk:{more:'Дізнатись більше',culture:'Культура',cultureDesc:'Зберігаємо і поширюємо українські традиції.',people:'Спільнота',peopleDesc:'Обʼєднуємо людей, друзів і нові ідеї.',dialog:'Діалог',dialogDesc:'Будуємо міст між Україною та Хорватією.',galleryArchive:'Переглянути галерею організації',contactTitle:'Залишаймося на звʼязку',contactCopy:'Стежте за новинами спільноти, концертами й культурними подіями в Рієці.',fb:'Наша Facebook-спільнота',yt:'Наш YouTube-канал',eventsEyebrow:"БУДЬМО РАЗОМ",eventsHeading:"Найближчі події",eventsIntroEmpty:"Наразі анонсів немає на сайті. Коли з’являться підтверджені дати, ми оновимо цей розділ.",eventsDate:"ДАТА",eventsPlaceholderTitle1:"Подію ще не анонсовано",eventsPlaceholderDesc1:"Дата, місце та програма поки не вказані.",eventsPlaceholderTitle2:"Очікуємо нових подій",eventsPlaceholderDesc2:"Інформація з’явиться після офіційного оголошення.",eventsStatus:"Очікуємо анонсу"},
+ hr:{more:'Saznajte više',culture:'Kultura',cultureDesc:'Čuvamo i širimo ukrajinsku tradiciju.',people:'Zajednica',peopleDesc:'Povezujemo ljude, prijatelje i ideje.',dialog:'Dijalog',dialogDesc:'Gradimo most između Ukrajine i Hrvatske.',galleryArchive:'Pogledaj galeriju udruge',contactTitle:'Ostanimo u kontaktu',contactCopy:'Pratite novosti, koncerte i kulturna događanja u Rijeci.',fb:'Naša Facebook zajednica',yt:'Naš YouTube kanal',eventsEyebrow:"BUDIMO ZAJEDNO",eventsHeading:"Nadolazeća događanja",eventsIntroEmpty:"Najave događanja još nisu objavljene na stranici. Ovaj odjeljak ažurirat ćemo kada datumi budu potvrđeni.",eventsDate:"DATUM",eventsPlaceholderTitle1:"Događaj još nije najavljen",eventsPlaceholderDesc1:"Datum, mjesto i program zasad nisu objavljeni.",eventsPlaceholderTitle2:"Čekamo nove najave",eventsPlaceholderDesc2:"Informacije će biti dodane nakon službene najave.",eventsStatus:"Najava uskoro"},
+ en:{more:'Discover more',culture:'Culture',cultureDesc:'Preserving and sharing Ukrainian traditions.',people:'Community',peopleDesc:'Bringing together people, friends and ideas.',dialog:'Dialogue',dialogDesc:'Building bridges between Ukraine and Croatia.',galleryArchive:'Explore the organization gallery',contactTitle:'Stay in touch',contactCopy:'Follow our community, concerts and cultural events in Rijeka.',fb:'Our Facebook community',yt:'Our YouTube channel',eventsEyebrow:"LET’S GET TOGETHER",eventsHeading:"Upcoming events",eventsIntroEmpty:"No event announcements have been posted here yet. We’ll update this section when dates are confirmed.",eventsDate:"DATE",eventsPlaceholderTitle1:"No event announced yet",eventsPlaceholderDesc1:"The date, location and programme have not been published.",eventsPlaceholderTitle2:"More announcements to come",eventsPlaceholderDesc2:"Details will appear after an official announcement.",eventsStatus:"Awaiting announcement"},
 };
 const icons={
  culture:'<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M223 17L217 20L212 27L205 51L204 92L208 153L205 200L191 250L181 272L173 281L162 277L155 270L152 261L155 249L162 242L175 238L157 112L152 93L140 73L127 61L97 45L93 47L94 355L99 357L163 357L169 375L181 395L196 411L220 428L226 428L238 420L263 397L272 384L283 357L352 355L352 47L349 45L318 61L303 76L292 96L270 238L282 241L290 248L293 255L293 264L285 276L278 280L270 280L252 243L241 202L238 176L241 54L237 34L231 23ZM223 29L230 43L233 69L229 141L229 172L232 202L245 251L259 281L266 289L283 287L292 282L300 272L302 265L301 249L292 237L280 231L299 105L311 81L328 65L343 58L343 347L275 349L268 371L258 388L239 408L224 419L208 409L189 390L177 370L170 349L104 348L102 346L102 58L104 57L113 62L129 75L139 88L146 104L165 231L155 236L147 244L143 258L144 267L148 276L155 283L165 288L176 290L185 284L197 260L207 231L214 200L216 135L213 61L216 41ZM267 349L231 348L228 350L228 406L233 406L253 383L264 362ZM254 357L251 368L237 388L236 359L238 357ZM178 349L184 368L196 388L212 405L218 405L218 350L215 348ZM191 357L209 358L208 387L199 376ZM187 301L180 318L179 337L183 340L217 339L218 324L212 312L196 301ZM193 310L204 317L208 323L209 331L188 330L188 323ZM258 300L255 299L247 302L234 311L227 326L228 339L263 340L266 338L265 315ZM252 309L256 317L258 330L237 331L236 328L240 319ZM333 264L313 264L308 277L295 292L269 301L274 321L274 338L331 339L334 337ZM324 272L325 330L284 331L280 307L293 303L305 296L313 287L319 273ZM113 264L112 338L171 338L176 300L160 297L148 290L138 278L134 265L130 263ZM121 272L125 271L132 286L142 297L166 307L163 329L161 331L122 331L120 329ZM223 205L217 217L204 263L193 284L193 289L210 298L222 310L238 296L253 288L253 284L243 267L236 249L225 206ZM223 237L234 270L242 284L223 297L204 284L212 269ZM113 74L111 75L111 252L116 255L131 256L139 239L156 225L138 103L125 85ZM121 95L126 101L132 116L146 211L146 220L133 231L125 247L120 246ZM332 73L313 94L307 105L290 214L290 226L304 236L310 246L311 253L315 256L334 253L334 74ZM325 95L326 244L324 247L320 247L313 232L299 220L314 114L317 105Z"/>',
@@ -188,6 +211,7 @@ const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
+ updateGalleryPageLabels(lang);
  const backLabel=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
  localizedBackLabels.forEach(node=>{if(node.textContent!==backLabel)node.textContent=backLabel;});
 
@@ -260,6 +284,12 @@ const savedHash=currentFromLocation();selectTab(savedHash,false);
 if(savedHash!=='top')requestAnimationFrame(()=>requestAnimationFrame(()=>go(savedHash,{instant:true,replace:true})));
 tabs.addEventListener('click',e=>{const b=e.target.closest('button[data-proto-nav]');if(b)go(b.dataset.protoNav)});
 site.addEventListener('click',e=>{const b=e.target.closest('button[data-proto-nav]');if(b&&!b.closest('.dn-proto-tabs'))go(b.dataset.protoNav)});
+site.addEventListener('click',e=>{
+ const link=e.target.closest('#gallery .dn-gallery-archive-link');
+ if(!link)return;
+ e.preventDefault();
+ go('page-istoriya-orhanizatsiyi');
+});
 // The footer pill returns to the top of the *viewed tab*, not the homepage.
 // It intentionally does not edit the URL, hash, or active navigation item.
 function scrollCurrentTabTop(){
