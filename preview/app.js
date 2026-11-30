@@ -483,9 +483,16 @@ settings.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(!settings.contains(e.target))closeLanguageMenu()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLanguageMenu()});
-const updateThemeLabel=()=>{const b=settings.querySelector('.dn-proto-theme');if(!b)return;
+const updateThemeLabel=()=>{
  const dark=document.body.dataset.siteTheme==='dark';
- b.textContent=dark?'☀':'☾';b.setAttribute('aria-label',dark?'Перемкнути на світлу тему':'Перемкнути на темну тему');
+ const b=settings.querySelector('.dn-proto-theme');
+ if(b){
+  b.textContent=dark?'☀':'☾';
+  b.setAttribute('aria-label',dark?'Перемкнути на світлу тему':'Перемкнути на темну тему');
+ }
+ const themeColor=document.querySelector('meta[name="theme-color"]');
+ if(themeColor)themeColor.content=dark?'#0b1a32':'#f4f8ff';
+ document.documentElement.style.colorScheme=dark?'dark':'light';
 };
 new MutationObserver(updateThemeLabel).observe(document.body,{attributes:true,attributeFilter:['data-site-theme']});updateThemeLabel();
 // Loader is the original loader, decorated entirely with CSS, no duplicate waiting overlay.
