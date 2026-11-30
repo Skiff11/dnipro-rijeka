@@ -629,3 +629,50 @@ body.dn-proto #publicSite #hero.dn-hero-fluid-height{
 @media(prefers-reduced-motion:reduce){
  body.dn-proto #publicSite #hero.dn-hero-fluid-height{transition:none!important}
 }
+
+
+/* v43 - daylight ocean loader. Matches the active site theme without touching
+   the wave animation, floating emblem or existing gentle exit transition. */
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay{
+  background:
+    radial-gradient(ellipse 82% 55% at 50% -8%,rgba(255,255,255,.99),transparent 94%),
+    linear-gradient(165deg,#f9fcff 0%,#eaf6ff 45%,#d5eafb 77%,#c5e0f5 100%)!important;
+  color:#183955!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-loader-name,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-loader-name{
+  color:#15385c!important;
+  text-shadow:0 2px 15px rgba(255,255,255,.45)!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-loader-subtitle,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-loader-subtitle{
+  color:#4a6a85!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-loader-emblem,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-loader-emblem{
+  background:rgba(255,255,255,.58)!important;
+  box-shadow:0 0 0 1px rgba(89,153,193,.22),0 24px 65px rgba(42,102,155,.15)!important;
+  filter:drop-shadow(0 14px 22px rgba(52,119,171,.13))!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-wave-1,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-wave-1{
+  background:#b6def7!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-wave-2,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-wave-2{
+  background:#8cc5ec!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-ocean-wave-3,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-ocean-wave-3{
+  background:#64a9db!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-loader-ring,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-loader-ring{
+  border-color:rgba(69,130,183,.23)!important;
+}
+body.dn-proto[data-site-theme="light"] #publicSite #dnOceanLoader .dn-loader-sheen,
+body.dn-proto[data-site-theme="light"] #dnLoaderPreviewOverlay .dn-loader-sheen{
+  mix-blend-mode:normal!important;
+  opacity:.6!important;
+}
