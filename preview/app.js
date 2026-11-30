@@ -91,6 +91,95 @@ const dnHeroFluidHeight=(()=>{
  return {begin,changed:schedule,finish};
 })();
 
+
+/* v42: responsive layout morphing for every translated visible text control.
+   Animate intrinsic dimensions, never transform/scale text or photos. Parent
+   cards, grids and sections naturally flow with the changing child height. */
+const dnLanguageLayoutMorph=(()=>{
+ const records=new Map();
+ const ease='cubic-bezier(.22,.76,.25,1)';
+ const duration=680;
+ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function boxFor(el){
+  if(!el?.isConnected||!site.contains(el))return null;
+  const css=getComputedStyle(el);
+  if(css.display==='none'||css.display==='contents'||css.visibility==='hidden')return null;
+  if(css.display==='inline'){
+   // Inline elements don't accept height. Use their existing clickable wrapper,
+   // without ever touching the image-bearing brand/logo container.
+   const control=el.closest('button,a:not(.brand),summary');
+   if(control&&site.contains(control)&&!control.closest('.dn-proto-settings'))return control;
+   return null;
+  }
+  return el;
+ }
+ function recover(box,record){
+  try{record.animation.cancel()}catch(_){}
+  if(record.overflow){
+   box.style.setProperty('overflow',record.overflow,record.overflowPriority||'');
+  }else box.style.removeProperty('overflow');
+  if(records.get(box)===record)records.delete(box);
+ }
+ function morphBox(box,before,after){
+  if(reduce()||!box?.isConnected)return;
+  const deltaH=after.height-before.height,deltaW=after.width-before.width;
+  const css=getComputedStyle(box);
+  const style=css.display;
+  const autoWidth=style.startsWith('inline-')||
+   (box.matches('button,a,summary')&&css.flexGrow==='0'&&
+    css.width!=='100%'&&!box.closest('.brand'));
+  const useH=Math.abs(deltaH)>=1.5;
+  // Do not animate the width of grid tracks, blocks or stretching cards:
+  // their responsive width is controlled by the layout, not by their text.
+  const useW=autoWidth&&Math.abs(deltaW)>=1.5;
+  if(!useH&&!useW)return;
+  const old=records.get(box);
+  if(old)recover(box,old);
+  const start={},end={};
+  if(useH){start.height=before.height+'px';end.height=after.height+'px'}
+  if(useW){start.width=before.width+'px';end.width=after.width+'px'}
+  const overflow=box.style.getPropertyValue('overflow');
+  const overflowPriority=box.style.getPropertyPriority('overflow');
+  // Clip excess glyphs while the element grows/shrinks, not entire cards.
+  box.style.setProperty('overflow','clip');
+  let animation;
+  try{animation=box.animate([start,end],{duration,easing:ease,fill:'both'});}
+  catch(_){
+   if(overflow)box.style.setProperty('overflow',overflow,overflowPriority||'');
+   else box.style.removeProperty('overflow');
+   return;
+  }
+  const record={animation,overflow,overflowPriority};
+  records.set(box,record);
+  animation.finished.then(()=>{
+   if(records.get(box)===record)recover(box,record);
+  }).catch(()=>{});
+ }
+ function around(el,update){
+  if(reduce()||typeof update!=='function'){update?.();return}
+  const box=boxFor(el);
+  if(!box){update();return}
+  const old=records.get(box);
+  // Record the actual current animated size before interrupting it.
+  const before=box.getBoundingClientRect();
+  if(old)recover(box,old);
+  update();
+  const after=box.getBoundingClientRect();
+  morphBox(box,before,after);
+ }
+ function finish(){
+  // Natural responsive CSS regains control after the last animated element.
+  // Also clear no-longer-visible entries when navigation happens mid-wave.
+  for(const [el,rec] of records){
+   if(!el.isConnected||!el.getClientRects().length)recover(el,rec);
+  }
+ }
+ window.addEventListener('resize',()=>{
+  for(const [el,rec] of records)recover(el,rec);
+ },{passive:true});
+ return {around,finish};
+})();
+
 /* v40: animate only text pixels, never the emblem or text/image containers. */
 (function smoothLanguageWave(){
  const previous=window.dnPlayLanguageFx,oldStop=window.dnCancelLanguageWave;
@@ -145,7 +234,9 @@ const dnHeroFluidHeight=(()=>{
     const old=animate(el,[{opacity:1},{opacity:0}],{duration:out,easing:'ease-in',fill:'forwards'});
     later(()=>{
      if(!el.isConnected)return;
-     try{hooks?.onCross?.(el)}catch(err){console.warn('Language wave:',err)}
+     try{
+      dnLanguageLayoutMorph.around(el,()=>hooks?.onCross?.(el));
+     }catch(err){console.warn('Language wave:',err)}
      dnHeroFluidHeight.changed();
      // Install the incoming animation before removing the opacity:0 hold.
      animate(el,[{opacity:0},{opacity:1}],{duration:incoming,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
@@ -157,6 +248,7 @@ const dnHeroFluidHeight=(()=>{
    try{hooks?.onComplete?.()}finally{
     dnHeroFluidHeight.changed();
     dnHeroFluidHeight.finish();
+    dnLanguageLayoutMorph.finish();
     if(task===state)cancel();
    }
   },duration+60);
