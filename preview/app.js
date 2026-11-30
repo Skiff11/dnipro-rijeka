@@ -271,6 +271,7 @@ function go(id, {instant=false,replace=false}={}){
  }
  const commit=()=>{
   if(n!==navToken)return;
+  if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
   const node=showContent(id);
   if(!reduced && !instant && node?.isConnected){const visual=node.matches('.dn-team-page,.dn-reviews-page')?(node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},{transform:'translate3d(0,0,0)',opacity:1}],{duration:540,easing:'cubic-bezier(.22,1,.36,1)'});}
   switching=false;
