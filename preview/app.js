@@ -35,7 +35,7 @@ if(!header||!main)return;
   const duration=Math.max(350,Math.min(2200,Number(config.dnLanguageDuration)||1100));
   const out=Math.max(95,Math.min(205,duration*.17));
   const incoming=Math.max(150,Math.min(310,duration*.26));
-  const stagger=Math.max(0,duration-out-in-36);
+  const stagger=Math.max(0,duration-out-incoming-36);
   const height=Math.max(1,innerHeight);
   const selector='[data-dn-i18n],[data-proto-text],.dn-proto-tabs button,h1,h2,h3,h4,h5,h6,p,a,span,strong,small,li,summary,button,figcaption,label,blockquote,.eyebrow,.tag';
   const skip='#dnLanguageStore,script,style,svg,#dnOceanLoader,.dn-foundation-article,.dn-language-floating,#dnNativeLanguageDock,.dn-proto-settings,.site-theme-toggle,.mobile-menu,textarea,input,select,[data-dn-no-translate]';
