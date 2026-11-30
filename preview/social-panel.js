@@ -68,10 +68,21 @@ if(!root.querySelector('#contact')){
 }
 footer.insertBefore(hub,footer.firstChild);
 
-/* v33: the social hub belongs to the homepage, not the shared subpage footer. */
+/* v46: live social cards in the new Contact subpage while preserving the
+   original footer copy on Home. Both panels have independent video controls. */
+const contactPage=root.querySelector('#page-contact[data-subpage="true"]');
+const contactHub=contactPage?hub.cloneNode(true):null;
+if(contactHub){
+ contactHub.id='dn-social-feed-contact';
+ contactHub.querySelector('#contact')?.remove();
+ contactPage.querySelector('.dn-contact-page-content')?.append(contactHub);
+}
+
+/* The footer social hub stays on Home, not the other subpages. */
 function syncSocialRoute(){
- const route=root.dataset.dnProtoPage||root.dataset.dnActivePage||'';
- const isSubpage=route.startsWith('page-')||/^#page-/.test(location.hash);
+ // Only hide Home's footer after the native page change has committed.
+ const route=root.dataset.dnActivePage||'home';
+ const isSubpage=route.startsWith('page-');
  hub.hidden=isSubpage;
  hub.setAttribute('aria-hidden',String(isSubpage));
 }
@@ -88,8 +99,8 @@ function emptyMessage(parent,message){
  const symbol=document.createElement('div');symbol.textContent='◌';symbol.setAttribute('aria-hidden','true');symbol.style.fontSize='33px';
  const p=document.createElement('div');p.textContent=message;empty.append(symbol,p);parent.append(empty);
 }
-function renderFacebook(lang){
- const container=hub.querySelector('.dn-social-fb-latest');
+function renderFacebook(lang,panel){
+ const container=panel.querySelector('.dn-social-fb-latest');
  if(!container)return;
  const t=facebookMessages[lang],group=data?.facebook||{},post=group.last_post;
  container.replaceChildren();
@@ -134,18 +145,17 @@ function renderFacebook(lang){
  open.href=post.url;open.target='_blank';open.rel='noopener noreferrer';open.textContent=t.read;
  article.append(open);container.append(article);
 }
-function render(){
- const l=language(),t=translations[l];
- hub.querySelectorAll('[data-dn-social]').forEach(el=>{const k=el.dataset.dnSocial;if(t[k])el.textContent=t[k]});
- hub.setAttribute('aria-label',t.head);
- renderFacebook(l);
- const title=hub.querySelector('.dn-social-yt-title'),brand=hub.querySelector('.dn-social-yt-brand');
+function renderPanel(panel,l,t){
+ panel.querySelectorAll('[data-dn-social]').forEach(el=>{const k=el.dataset.dnSocial;if(t[k])el.textContent=t[k]});
+ panel.setAttribute('aria-label',t.head);
+ renderFacebook(l,panel);
+ const title=panel.querySelector('.dn-social-yt-title'),brand=panel.querySelector('.dn-social-yt-brand');
  if(data?.youtube?.channel_title)title.textContent=data.youtube.channel_title;
  if(data?.youtube?.avatar_url && /^https:\/\//.test(data.youtube.avatar_url) && !brand.querySelector('img')){
   const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=data.youtube.avatar_url;img.referrerPolicy='no-referrer';brand.replaceChildren(img);
  }
- const ybox=hub.querySelector('.dn-social-yt-feed'),v=data?.youtube?.video;
- const dateEl=hub.querySelector('.dn-social-lastcheck');
+ const ybox=panel.querySelector('.dn-social-yt-feed'),v=data?.youtube?.video;
+ const dateEl=panel.querySelector('.dn-social-lastcheck');
  if(data?.youtube?.last_success){
   try{dateEl.textContent=t.updated+': '+new Date(data.youtube.last_success).toLocaleDateString(l==='uk'?'uk-UA':l==='hr'?'hr-HR':'en-GB');dateEl.dateTime=data.youtube.last_success;}catch(_){dateEl.textContent=''}
  }else dateEl.textContent='';
@@ -171,6 +181,11 @@ function render(){
   emptyMessage(ybox,data?.youtube?.last_checked?t.missing:t.waiting);
   ybox.dataset.dnSocialLang=l;
  }
+}
+function render(){
+ const l=language(),t=translations[l];
+ renderPanel(hub,l,t);
+ if(contactHub)renderPanel(contactHub,l,t);
 }
 new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-dn-active-lang']});
 render();
