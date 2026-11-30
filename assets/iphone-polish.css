@@ -183,3 +183,59 @@ html::-webkit-scrollbar-thumb {
 html::-webkit-scrollbar-thumb:hover {
   background-color: var(--dn-page-scroll-thumb-hover);
 }
+
+
+/* DNIPRO RIJEKA — mobile scroll indicator v2 */
+/* Hide browser's sharp-edged page scrollbar only while the JS fallback is ready. */
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  html.dn-mobile-scroll-enhanced,
+  html.dn-mobile-scroll-enhanced body {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html.dn-mobile-scroll-enhanced { scrollbar-gutter: auto !important; }
+  html.dn-mobile-scroll-enhanced::-webkit-scrollbar,
+  html.dn-mobile-scroll-enhanced body::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
+    background: transparent !important;
+  }
+
+  #dn-mobile-scroll-indicator {
+    position: fixed;
+    z-index: 2147483000;
+    top: max(9px, env(safe-area-inset-top));
+    bottom: max(9px, env(safe-area-inset-bottom));
+    right: max(3px, env(safe-area-inset-right));
+    width: 4px;
+    pointer-events: none !important;
+    user-select: none;
+    opacity: 0;
+    transition: opacity .22s ease-out;
+    will-change: opacity;
+  }
+  #dn-mobile-scroll-indicator.is-visible { opacity: 1; }
+  #dn-mobile-scroll-indicator .dn-mobile-scroll-thumb {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    min-height: 28px;
+    border-radius: 999px;
+    background: rgba(69, 99, 135, .36);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .08);
+  }
+  body[data-site-theme="dark"] #dn-mobile-scroll-indicator .dn-mobile-scroll-thumb {
+    background: rgba(187, 211, 239, .38);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .08);
+  }
+  body[data-site-theme="light"] #dn-mobile-scroll-indicator .dn-mobile-scroll-thumb {
+    background: rgba(69, 99, 135, .36);
+  }
+}
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) {
+  #dn-mobile-scroll-indicator { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dn-mobile-scroll-indicator { transition: none !important; }
+}
