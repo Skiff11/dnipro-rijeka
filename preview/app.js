@@ -574,10 +574,27 @@ function selectTab(id,scroll=false){
  site.dataset.dnProtoPage=id;
  tabs.querySelectorAll('button').forEach(b=>{
   const is=b.dataset.protoNav===id;b.setAttribute('aria-current',is?'page':'false');
-  if(is && scroll && innerWidth<1000)b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+  if(is&&scroll&&innerWidth<1000){
+   // Only scroll the horizontal tab strip, never the vertical document.
+   const view=tabs.getBoundingClientRect(),item=b.getBoundingClientRect();
+   if(item.left<view.left+24||item.right>view.right-24){
+    const left=tabs.scrollLeft+(item.left-view.left)-(view.width-item.width)/2;
+    tabs.scrollTo({left:Math.max(0,left),behavior:prefersReduced()?'auto':'smooth'});
+   }
+  }
  });
 }
-function pageNode(id){return id.startsWith('page-')?site.querySelector('#'+CSS.escape(id)):site.querySelector('#'+CSS.escape(id==='top'?'hero':id));}
+function contactNode(){
+ // Resolve at navigation time because social-panel.js creates this after app.js.
+ // The legacy #contact marker is a 1px invisible span, never animate it.
+ return site.querySelector('#dn-social-feed')||
+  site.querySelector('#contact')||site.querySelector('footer.footer');
+}
+function pageNode(id){
+ if(id==='contact')return contactNode();
+ return id.startsWith('page-')?site.querySelector('#'+CSS.escape(id)):
+  site.querySelector('#'+CSS.escape(id==='top'?'hero':id));
+}
 function showContent(id){
  const hash='#'+(id==='top'?'top':id);
  history.pushState(null,'',hash);
@@ -589,7 +606,11 @@ function showContent(id){
  if(id.startsWith('page-'))top=Math.max(0,window.scrollY+((node?.getBoundingClientRect().top||0)-h-10));
  else if(id==='top')top=0;
  else if(node)top=Math.max(0,window.scrollY+node.getBoundingClientRect().top-h-12);
- window.scrollTo({top,behavior:'instant'});
+ // Let the nearby Gallery/Contact sections ease into place in a single scroll.
+ // For distant jumps retain the existing quick wave transition.
+ const nearbyContact=(id==='contact'||active==='contact') &&
+  Math.abs(top-window.scrollY)<Math.max(820,innerHeight*2.15);
+ window.scrollTo({top,behavior:nearbyContact&&!prefersReduced()?'smooth':'instant'});
  return node;
 }
 function go(id, {instant=false,replace=false}={}){
@@ -603,17 +624,32 @@ function go(id, {instant=false,replace=false}={}){
  const reduced=prefersReduced();
  selectTab(id,true);
  switching=true;
+ const contactMove=id==='contact'||old==='contact';
  if(!reduced && !instant){
   slide.classList.remove('is-running','is-backward');void slide.offsetWidth;
   if(!forward)slide.classList.add('is-backward');slide.classList.add('is-running');
-  if(oldNode?.isConnected){const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?(oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],{duration:180,easing:'ease-out'});}
+  // Avoid re-rasterizing large galleries, iframes and embedded social cards.
+  if(!contactMove&&oldNode?.isConnected){
+   const oldVisual=oldNode.matches('.dn-team-page,.dn-reviews-page')?
+    (oldNode.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||oldNode):oldNode;
+   oldVisual.animate([{transform:'translate3d(0,0,0)',opacity:1},
+    {transform:`translate3d(${forward?-24:24}px,0,0)`,opacity:.65}],{duration:180,easing:'ease-out'});
+  }
  }
  const commit=()=>{
   if(n!==navToken)return;
   if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
   const node=showContent(id);
-  if(!reduced && !instant && node?.isConnected){const visual=node.matches('.dn-team-page,.dn-reviews-page')?(node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},{transform:'translate3d(0,0,0)',opacity:1}],{duration:540,easing:'cubic-bezier(.22,1,.36,1)'});}
-  switching=false;
+  if(!reduced&&!instant&&!contactMove&&node?.isConnected){
+   const visual=node.matches('.dn-team-page,.dn-reviews-page')?
+    (node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;
+   visual.animate([{transform:`translate3d(${forward?52:-52}px,0,0)`,opacity:.64},
+    {transform:'translate3d(0,0,0)',opacity:1}],{duration:540,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  // Keep scroll spy and repeat swipes paused during the contact scroll.
+  if(contactMove&&!reduced&&!instant){
+   setTimeout(()=>{if(n===navToken)switching=false},850);
+  }else switching=false;
   if(replace)history.replaceState(null,'','#'+id);
  };
  if(reduced||instant)commit();else setTimeout(commit,145);
@@ -665,9 +701,10 @@ window.addEventListener('scroll',()=>{
   const limit=header.getBoundingClientRect().bottom+58;
   let choice='top';
   for(const id of ['about','news','events','gallery','contact']){
-   const e=site.querySelector('#'+id);if(e&&e.getBoundingClientRect().top<=limit)choice=id;
+   const e=id==='contact'?contactNode():site.querySelector('#'+id);
+   if(e&&e.getBoundingClientRect().top<=limit)choice=id;
   }
-  const c=site.querySelector('#contact');
+  const c=contactNode();
   if(c && (c.getBoundingClientRect().top<=limit+12 || (location.hash==='#contact' && c.getBoundingClientRect().top<innerHeight-45)))choice='contact';
   if(choice!==active)selectTab(choice,false);
  });
