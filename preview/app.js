@@ -9,6 +9,88 @@ const header=site.querySelector(':scope > .site-header');
 const main=site.querySelector(':scope > main');
 if(!header||!main)return;
 
+
+/* v41 - smooth the hero PHOTO'S container height when localized text wraps.
+   Keep its original responsive auto-height after the wave finishes. */
+const dnHeroFluidHeight=(()=>{
+ const hero=site.querySelector('#hero');
+ const inner=hero?.querySelector(':scope > .wrap');
+ if(!hero||!inner)return {begin(){},changed(){},finish(){}};
+ let active=false,done=false,frame=0,release=0,observer=null,target=0;
+ const duration=680;
+ const cancelRelease=()=>{if(release){clearTimeout(release);release=0}};
+ const naturalHeight=()=>{
+  const css=getComputedStyle(hero);
+  const top=parseFloat(css.paddingTop)||0;
+  const bottom=parseFloat(css.paddingBottom)||0;
+  const minimum=parseFloat(css.minHeight)||0;
+  // inner keeps an intrinsic height even when the outer hero is fixed.
+  return Math.max(minimum,Math.ceil(inner.getBoundingClientRect().height+top+bottom));
+ };
+ const stop=()=>{
+  cancelRelease();
+  if(frame){cancelAnimationFrame(frame);frame=0}
+  observer?.disconnect();observer=null;active=false;done=false;target=0;
+  hero.classList.remove('dn-hero-fluid-height');
+  hero.style.removeProperty('--dn-hero-fluid-height');
+ };
+ const scheduleRelease=()=>{
+  if(!active||!done)return;
+  cancelRelease();
+  release=setTimeout(()=>{
+   release=0;
+   if(!active||!done)return;
+   const finalHeight=naturalHeight();
+   const visualHeight=hero.getBoundingClientRect().height;
+   if(Math.abs(finalHeight-visualHeight)>1.25){
+    if(Math.abs(finalHeight-target)>1){
+     target=finalHeight;
+     hero.style.setProperty('--dn-hero-fluid-height',target+'px');
+    }
+    scheduleRelease();return;
+   }
+   stop();
+  },duration+100);
+ };
+ const adjust=()=>{
+  if(!active)return;
+  const next=naturalHeight();
+  if(Math.abs(next-target)>.75){
+   target=next;
+   hero.style.setProperty('--dn-hero-fluid-height',target+'px');
+  }
+  if(done)scheduleRelease();
+ };
+ const schedule=()=>{
+  if(!active||frame)return;
+  frame=requestAnimationFrame(()=>{frame=0;adjust()});
+ };
+ const begin=()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!hero.getClientRects().length)return;
+  cancelRelease();done=false;
+  if(active)return;
+  const initial=hero.getBoundingClientRect().height;
+  if(initial<1)return;
+  target=initial;
+  hero.style.setProperty('--dn-hero-fluid-height',initial+'px');
+  hero.classList.add('dn-hero-fluid-height');
+  active=true;
+  if(typeof ResizeObserver==='function'){
+   observer=new ResizeObserver(schedule);
+   observer.observe(inner);
+  }
+ };
+ const finish=()=>{
+  if(!active)return;
+  done=true;schedule();scheduleRelease();
+ };
+ window.addEventListener('resize',()=>{
+  // A new viewport width needs the natural mobile/desktop layout immediately.
+  if(active)stop();
+ },{passive:true});
+ return {begin,changed:schedule,finish};
+})();
+
 /* v40: animate only text pixels, never the emblem or text/image containers. */
 (function smoothLanguageWave(){
  const previous=window.dnPlayLanguageFx,oldStop=window.dnCancelLanguageWave;
@@ -50,6 +132,7 @@ if(!header||!main)return;
    nodes.push({el,y:Math.max(0,Math.min(1,(r.top+r.height*.5)/height))});
   }
   if(!nodes.length){hooks?.onComplete?.();return;}
+  dnHeroFluidHeight.begin();
   const state={timers:[],animations:[]};task=state;
   const later=(fn,delay)=>state.timers.push(setTimeout(()=>{if(task===state)fn()},delay));
   const animate=(el,frames,options)=>{
@@ -63,13 +146,20 @@ if(!header||!main)return;
     later(()=>{
      if(!el.isConnected)return;
      try{hooks?.onCross?.(el)}catch(err){console.warn('Language wave:',err)}
+     dnHeroFluidHeight.changed();
      // Install the incoming animation before removing the opacity:0 hold.
      animate(el,[{opacity:0},{opacity:1}],{duration:incoming,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
      old?.cancel();
     },out);
    },delay);
   }
-  later(()=>{try{hooks?.onComplete?.()}finally{if(task===state)cancel()}},duration+60);
+  later(()=>{
+   try{hooks?.onComplete?.()}finally{
+    dnHeroFluidHeight.changed();
+    dnHeroFluidHeight.finish();
+    if(task===state)cancel();
+   }
+  },duration+60);
  };
 })();
 
