@@ -216,6 +216,10 @@ html::-webkit-scrollbar-thumb:hover {
     will-change: opacity;
   }
   #dn-mobile-scroll-indicator.is-visible { opacity: 1; }
+  /* Animate section-to-section jumps without slowing ordinary finger scrolling. */
+  #dn-mobile-scroll-indicator.is-nav-animating .dn-mobile-scroll-thumb {
+    transition: transform .56s cubic-bezier(.22, 1, .36, 1), height .28s ease-out;
+  }
   #dn-mobile-scroll-indicator .dn-mobile-scroll-thumb {
     position: absolute;
     inset: 0 auto auto 0;
