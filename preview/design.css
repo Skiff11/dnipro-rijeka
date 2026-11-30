@@ -133,7 +133,25 @@ body.dn-proto #dnOceanLoader .dn-ocean-wave{position:absolute!important;width:16
 body.dn-proto #dnOceanLoader .dn-ocean-wave-1{background:#347dbd!important;bottom:-5%!important;left:-24%;animation-delay:-.3s!important}
 body.dn-proto #dnOceanLoader .dn-ocean-wave-2{background:#1c568d!important;bottom:-16%!important;left:-25%;animation-delay:-1.0s!important}
 body.dn-proto #dnOceanLoader .dn-ocean-wave-3{background:#103b68!important;bottom:-30%!important;left:-25%;animation-delay:-1.8s!important}
-body.dn-proto #dnOceanLoader.dn-loader-hidden,body.dn-proto.dn-loader-complete #dnOceanLoader{display:none!important}
+/* Keep the ocean curtain rendered during its exit; removing it immediately
+   on dn-loader-complete cut off the opacity transition on every mobile browser. */
+body.dn-proto #publicSite #dnOceanLoader {
+  opacity: 1;
+  visibility: visible;
+  transform: translateZ(0) scale(1);
+  transition: opacity .94s cubic-bezier(.4,0,.2,1),
+              transform .94s cubic-bezier(.22,1,.36,1),
+              visibility 0s linear .94s !important;
+  will-change: opacity, transform;
+}
+body.dn-proto #publicSite #dnOceanLoader.dn-loader-receding {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateZ(0) scale(1.018);
+}
+/* Once the fade is finished, JS marks it hidden to stop wave animations. */
+body.dn-proto #publicSite #dnOceanLoader.dn-loader-hidden { display: none !important; }
 @keyframes dnProtoWave{0%,100%{transform:translate3d(-2%,0,0) rotate(-2deg)}50%{transform:translate3d(2%,-23px,0) rotate(2deg)}}
 @keyframes dnProtoLogoFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.025)}}
 /* Navigation transition uses only transforms; this overlay is never an input target. */
