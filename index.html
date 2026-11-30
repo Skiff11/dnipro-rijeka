@@ -6349,11 +6349,13 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
  function renderLanguage(root,code){
   if(!root)return;stopLanguageTransition(root);bootstrap(root);
   const lang=['uk','hr','en'].includes(code)?code:'uk';
-  root.dataset.dnActiveLang=lang;
   if(root===publicRoot()){
+    // The current public language is committed at the wave crossing, not
+    // before it. Assign the attribute immediately only before the engine boots.
     if(typeof window.dnAutoTranslateSwitch==='function')window.dnAutoTranslateSwitch(lang);
-    document.documentElement.lang='uk';
+    else root.dataset.dnActiveLang=lang;
   }else{
+    root.dataset.dnActiveLang=lang;
     // The editor only edits the canonical Ukrainian copy; translations are live online.
     for(const el of textNodes(root))applyTranslatedNode(el,'uk');
   }
@@ -6374,7 +6376,10 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
   itemClick:['pulse','flash','slide','ring','none'].includes(ds.dnItemClick)?ds.dnItemClick:'pulse'
  };}
  function transitionLanguage(root,code){
-  window.dnPlayLanguageFx?.(root,code);
+  // The public translator already owns the wave and text swaps; don't start
+  // a second competing animation from the legacy language menu.
+  if(root!==publicRoot()||typeof window.dnAutoTranslateSwitch!=='function')
+    window.dnPlayLanguageFx?.(root,code);
   renderLanguage(root,code);
  }
  function showPage(root,id){
@@ -6746,6 +6751,7 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
    },fx.duration+110));
  }
  window.dnPlayLanguageFx=motion;
+ window.dnCancelLanguageWave=stop;
  // The old language editor was retired after the move to machine translation.
  // Restore ONLY the old animation controls in the Design tab; Ukrainian remains
  // the single editable source for all site content.
