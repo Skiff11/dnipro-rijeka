@@ -6,6 +6,7 @@
   let indicator = null;
   let thumb = null;
   let hideTimer = null;
+  let navigationTimer = null;
   let framePending = false;
   let lastY = 0;
 
@@ -47,10 +48,37 @@
     lastY = y;
     scheduleUpdate();
     indicator.classList.add('is-visible');
+    if (indicator.classList.contains('is-nav-animating')) return;
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(function () {
       indicator.classList.remove('is-visible');
     }, 600);
+  }
+
+  // The prototype jumps the document instantly when a swipe selects another
+  // tab. Animate only that jump; keep real touch scrolling frame-accurate.
+  function onNavigationStart() {
+    if (!indicator || !mobileQuery.matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    window.clearTimeout(navigationTimer);
+    window.clearTimeout(hideTimer);
+    // Commit the old thumb position before enabling its transition.
+    updatePosition();
+    void thumb.offsetHeight;
+    indicator.classList.add('is-nav-animating', 'is-visible');
+    navigationTimer = window.setTimeout(function () {
+      indicator.classList.remove('is-nav-animating');
+      hideTimer = window.setTimeout(function () {
+        indicator.classList.remove('is-visible');
+      }, 250);
+    }, 610);
+  }
+
+  function interruptNavigation() {
+    if (!indicator || !indicator.classList.contains('is-nav-animating')) return;
+    window.clearTimeout(navigationTimer);
+    indicator.classList.remove('is-nav-animating');
+    scheduleUpdate();
   }
 
   function onModeChange() {
@@ -58,6 +86,8 @@
     if (!mobileQuery.matches) {
       indicator.classList.remove('is-visible');
       window.clearTimeout(hideTimer);
+      window.clearTimeout(navigationTimer);
+      indicator.classList.remove('is-nav-animating');
     }
     lastY = getScrollPosition();
     scheduleUpdate();
@@ -76,6 +106,9 @@
 
     lastY = getScrollPosition();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('dn:page-navigation-start', onNavigationStart);
+    window.addEventListener('touchstart', interruptNavigation, { passive: true });
+    window.addEventListener('pointerdown', interruptNavigation, { passive: true });
     window.addEventListener('resize', onModeChange, { passive: true });
     window.visualViewport?.addEventListener('resize', scheduleUpdate, { passive: true });
     mobileQuery.addEventListener?.('change', onModeChange);
