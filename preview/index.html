@@ -7099,8 +7099,9 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
    if(!preview)current=lang;
    const finish=()=>{
      pendingRoots.delete(root);
+     root.removeAttribute('data-dn-language-wave');
      apply(root,lang);
-     if(!preview){updateLabel(lang);scheduleMissing();}
+     if(!preview){window.dnProtoWaveFinalize?.();updateLabel(lang);scheduleMissing();}
    };
    if(!animate||(previous===lang&&!pendingRoots.has(root))){
      // Startup, reduced motion and repeated selection remain instant.
@@ -7108,6 +7109,7 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
      finish();return true;
    }
    pendingRoots.add(root);
+   root.dataset.dnLanguageWave='active';
    let structureCommitted=false;
    const commitStructure=()=>{
      if(structureCommitted)return;
@@ -7122,6 +7124,7 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
      onCross(el){
        if(!foundationAnimated)commitStructure();
        if(el.matches?.('[data-dn-i18n]'))applyElement(el,lang);
+       if(!preview)window.dnProtoWaveTranslateCross?.(el,lang);
      },
      onComplete(){commitStructure();finish();}
    });
