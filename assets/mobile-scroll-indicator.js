@@ -72,6 +72,7 @@
     thumb.className = 'dn-mobile-scroll-thumb';
     indicator.appendChild(thumb);
     document.body.appendChild(indicator);
+    document.documentElement.classList.add('dn-mobile-scroll-enhanced');
 
     lastY = getScrollPosition();
     window.addEventListener('scroll', onScroll, { passive: true });
