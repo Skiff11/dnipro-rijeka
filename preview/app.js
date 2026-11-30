@@ -595,7 +595,7 @@ function pageNode(id){
  return id.startsWith('page-')?site.querySelector('#'+CSS.escape(id)):
   site.querySelector('#'+CSS.escape(id==='top'?'hero':id));
 }
-function showContent(id){
+function showContent(id,{instant=false,contactMove=false}={}){
  const hash='#'+(id==='top'?'top':id);
  history.pushState(null,'',hash);
  window.dispatchEvent(new Event('hashchange'));
@@ -608,7 +608,7 @@ function showContent(id){
  else if(node)top=Math.max(0,window.scrollY+node.getBoundingClientRect().top-h-12);
  // Let the nearby Gallery/Contact sections ease into place in a single scroll.
  // For distant jumps retain the existing quick wave transition.
- const nearbyContact=(id==='contact'||active==='contact') &&
+ const nearbyContact=contactMove&&!instant &&
   Math.abs(top-window.scrollY)<Math.max(820,innerHeight*2.15);
  window.scrollTo({top,behavior:nearbyContact&&!prefersReduced()?'smooth':'instant'});
  return node;
@@ -639,7 +639,7 @@ function go(id, {instant=false,replace=false}={}){
  const commit=()=>{
   if(n!==navToken)return;
   if(!reduced && !instant)window.dispatchEvent(new Event('dn:page-navigation-start'));
-  const node=showContent(id);
+  const node=showContent(id,{instant,contactMove});
   if(!reduced&&!instant&&!contactMove&&node?.isConnected){
    const visual=node.matches('.dn-team-page,.dn-reviews-page')?
     (node.querySelector(':scope > .dn-team-shell,:scope > .dn-review-shell')||node):node;
@@ -852,6 +852,11 @@ deviceMode.addEventListener?.('change',followSystem);
   readyTimer=setTimeout(()=>{readyTimer=0;show()},1180);
  }
  function check(){if(document.body.classList.contains('dn-loader-complete'))afterLoading()}
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&!launched&&!guide&&document.body.classList.contains('dn-loader-complete')){
+   afterLoading();
+  }
+ });
  if(document.body.classList.contains('dn-loader-complete'))afterLoading();
  else{
   watcher=new MutationObserver(check);
