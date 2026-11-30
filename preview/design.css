@@ -618,3 +618,14 @@ body.dn-proto #publicSite #top .dn-lang-flag{
     min-width:38px!important;min-height:38px!important;max-width:38px!important;max-height:38px!important;
   }
 }
+
+
+/* v41: language-dependent home hero height, including its cover photo,
+   interpolates smoothly instead of jumping between text layouts. */
+body.dn-proto #publicSite #hero.dn-hero-fluid-height{
+ height:var(--dn-hero-fluid-height)!important;
+ transition:height 680ms cubic-bezier(.22,.76,.25,1)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ body.dn-proto #publicSite #hero.dn-hero-fluid-height{transition:none!important}
+}
