@@ -14,7 +14,10 @@ IMAGES = ROOT / 'assets' / 'images'
 IMAGES.mkdir(parents=True, exist_ok=True)
 INDEX = ROOT / 'index.html'
 text = INDEX.read_text(encoding='utf-8')
-base_url = 'https://skiff11.github.io/dnipro-rijeka/'
+text = text.replace('https://skiff11.github.io/dnipro-rijeka/', 'https://dniprorijeka.com/')
+text = text.replace('/dnipro-rijeka/favicon.png', 'favicon.png')
+text = text.replace('/dnipro-rijeka/assets/icons/', 'assets/icons/')
+base_url = 'https://dniprorijeka.com/'
 
 pattern = re.compile(r'data:image/(png|jpeg|jpg|webp|gif|svg\+xml|avif);base64,([A-Za-z0-9+/=]+)', re.I)
 
@@ -97,8 +100,8 @@ if 'rel="canonical"' not in text:
 
 # Keep the actual organization crest discoverable, including after editor exports.
 # Google Search results can use the rel=icon URL when the site is eligible.
-search_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="/dnipro-rijeka/favicon.png">'
-if 'href="/dnipro-rijeka/favicon.png"' not in text:
+search_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">'
+if 'href="favicon.png"' not in text:
     text = text.replace('<head>', '<head>\n' + search_favicon + '\\n', 1)
 
 # WebSite identity is useful to other crawlers. Google's automatic site-name
@@ -122,7 +125,7 @@ INDEX.write_text(text, encoding='utf-8')
 (ROOT / 'sitemap.xml').write_text('''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://skiff11.github.io/dnipro-rijeka/</loc>
+    <loc>https://dniprorijeka.com/</loc>
   </url>
 </urlset>
 ''', encoding='utf-8')

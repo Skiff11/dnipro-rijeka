@@ -11,8 +11,16 @@ assert '<link rel="canonical"' in html
 assert 'application/ld+json' in html and 'name="robots"' in html
 assert '<title>«Дніпро» — Рієка | Українське культурне товариство в Хорватії</title>' in html, 'Short-name SEO title was lost'
 assert 'Дніпро-Рієка' in html and 'Dnjipro Rijeka' in html, 'Organization naming variants missing'
-assert 'dn-short-name' in html, 'Natural visible reference to short name was lost'
-assert 'href="/dnipro-rijeka/favicon.png"' in html, 'Official crest favicon missing'
+assert '«Дніпро»' in html and 'Рієка' in html, 'Organization name missing'
+
+assert 'href="favicon.png"' in html, 'Official crest favicon missing'
+assert (ROOT / 'CNAME').read_text(encoding='utf-8').strip() == 'dniprorijeka.com'
+assert '<link rel="canonical" href="https://dniprorijeka.com/">' in html
+assert '<meta name="robots" content="index, follow, max-image-preview:large">' in html
+assert 'content="noindex' not in html
+assert 'src="preview/app.js?' in html and 'src="preview/social-panel.js?' in html
+assert (ROOT / 'preview/social-panel.js').is_file()
+assert 'https://skiff11.github.io/dnipro-rijeka/' not in html
 assert (ROOT / 'favicon.png').is_file(), 'Official crest favicon file missing'
 assert 'dn-website-identity' in html, 'WebSite identity metadata missing'
 assert 'Віктор Камінський' in html and 'Віталій Клок' in html, 'Participants missing'

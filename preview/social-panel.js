@@ -6,6 +6,9 @@ const footer=root?.querySelector(':scope > footer.footer');
 if(!root||!footer||footer.querySelector('#dn-social-feed'))return;
 const facebookUrl='https://www.facebook.com/groups/611586899868948/';
 const youtubeUrl='https://www.youtube.com/@UKPDDnjiproRijeka';
+const scriptBase=document.currentScript?.src||new URL('preview/social-panel.js',document.baseURI).href;
+const socialLogoUrl=new URL('../assets/images/800bde911ee5bca5.webp',scriptBase).href;
+const socialFeedUrl=new URL('social-data.json',scriptBase).href;
 const facebookMessages={
  uk:{last:'Останній допис групи',cached:'Останній доступний допис',empty:'Найновіші публікації можна переглянути у Facebook. Автоматичне завантаження дописів поки не підключене.',unavailable:'Зараз не вдається завантажити публікації групи. Перегляньте їх у Facebook.',read:'Переглянути допис ↗',date:'Опубліковано',source:'Із відкритої Facebook-групи'},
  hr:{last:'Najnovija objava grupe',cached:'Posljednja dostupna objava',empty:'Najnovije objave dostupne su na Facebooku. Automatsko učitavanje još nije povezano.',unavailable:'Objave grupe trenutačno nisu dostupne. Pogledajte ih na Facebooku.',read:'Otvori objavu ↗',date:'Objavljeno',source:'Iz javne Facebook grupe'},
@@ -29,7 +32,7 @@ hub.innerHTML=`
      <span class="dn-social-fb-cover-label">Facebook</span>
     </a>
     <div class="dn-social-fb-profile-info">
-     <div class="dn-social-fb-avatar" aria-hidden="true"><img src="../assets/images/800bde911ee5bca5.webp" width="70" height="70" alt="" loading="lazy" /></div>
+     <div class="dn-social-fb-avatar" aria-hidden="true"><img src="${socialLogoUrl}" width="70" height="70" alt="" loading="lazy" /></div>
      <span class="dn-social-fb-type" data-dn-social="groupType"></span>
      <h3 class="dn-social-fb-group-title" data-dn-social="group"></h3>
      <p class="dn-social-fb-intro" data-dn-social="groupIntro"></p>
@@ -173,7 +176,7 @@ new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['dat
 render();
 // Pages and browser caches are not authorities for live YouTube information.
 // A scheduled workflow updates social-data.json; fetch this with cache disabled.
-fetch('./social-data.json?socialsync='+Date.now(),{cache:'no-store'})
+fetch(socialFeedUrl+'?socialsync='+Date.now(),{cache:'no-store'})
  .then(r=>{if(!r.ok)throw Error('Feed unavailable');return r.json()})
  .then(x=>{if(x && x.schema===1){data=x;render();}})
  .catch(()=>{data={youtube:{last_checked:'unavailable'}};render();});
