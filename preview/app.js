@@ -9,6 +9,70 @@ const header=site.querySelector(':scope > .site-header');
 const main=site.querySelector(':scope > main');
 if(!header||!main)return;
 
+/* v40: animate only text pixels, never the emblem or text/image containers. */
+(function smoothLanguageWave(){
+ const previous=window.dnPlayLanguageFx,oldStop=window.dnCancelLanguageWave;
+ if(typeof previous!=='function')return;
+ let task=null;
+ const cancel=()=>{
+  if(!task)return;
+  task.timers.forEach(clearTimeout);
+  task.animations.forEach(a=>{try{a.cancel()}catch(_){}});
+  task=null;
+ };
+ window.dnCancelLanguageWave=root=>{
+  if(root===site)cancel();
+  else oldStop?.(root);
+ };
+ window.dnPlayLanguageFx=(root,lang,hooks)=>{
+  if(root!==site)return previous(root,lang,hooks);
+  cancel();
+  const config=site.querySelector('#dnLanguageStore')?.dataset||{};
+  const effect=config.dnLanguageTransition||'wave';
+  if(effect==='instant'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   hooks?.onComplete?.();return;
+  }
+  const duration=Math.max(350,Math.min(2200,Number(config.dnLanguageDuration)||1100));
+  const out=Math.max(95,Math.min(205,duration*.17));
+  const incoming=Math.max(150,Math.min(310,duration*.26));
+  const stagger=Math.max(0,duration-out-in-36);
+  const height=Math.max(1,innerHeight);
+  const selector='[data-dn-i18n],[data-proto-text],.dn-proto-tabs button,h1,h2,h3,h4,h5,h6,p,a,span,strong,small,li,summary,button,figcaption,label,blockquote,.eyebrow,.tag';
+  const skip='#dnLanguageStore,script,style,svg,#dnOceanLoader,.dn-foundation-article,.dn-language-floating,#dnNativeLanguageDock,.dn-proto-settings,.site-theme-toggle,.mobile-menu,textarea,input,select,[data-dn-no-translate]';
+  const nodes=[];
+  for(const el of root.querySelectorAll(selector)){
+   if(!el.textContent?.trim()||el.closest(skip)||el.closest('[hidden]')||el.getAttribute('aria-hidden')==='true')continue;
+   if(el.querySelector('img,svg,video,canvas,[data-dn-i18n],[data-proto-text],h1,h2,h3,h4,h5,h6,p,a,span,strong,small,li,summary,button,figcaption,label,blockquote'))continue;
+   const r=el.getBoundingClientRect();
+   if(r.width<1||r.height<1||r.bottom<=0||r.top>=height)continue;
+   const style=getComputedStyle(el);
+   if(style.display==='none'||style.visibility==='hidden')continue;
+   nodes.push({el,y:Math.max(0,Math.min(1,(r.top+r.height*.5)/height))});
+  }
+  if(!nodes.length){hooks?.onComplete?.();return;}
+  const state={timers:[],animations:[]};task=state;
+  const later=(fn,delay)=>state.timers.push(setTimeout(()=>{if(task===state)fn()},delay));
+  const animate=(el,frames,options)=>{
+   try{const a=el.animate(frames,options);state.animations.push(a);return a}catch(_){return null}
+  };
+  for(const {el,y} of nodes){
+   const delay=effect==='wave'?y*stagger:effect==='rise'?(1-y)*stagger*.55:effect==='fade'?0:y*stagger*.14;
+   later(()=>{
+    if(!el.isConnected)return;
+    const old=animate(el,[{opacity:1},{opacity:0}],{duration:out,easing:'ease-in',fill:'forwards'});
+    later(()=>{
+     if(!el.isConnected)return;
+     try{hooks?.onCross?.(el)}catch(err){console.warn('Language wave:',err)}
+     // Install the incoming animation before removing the opacity:0 hold.
+     animate(el,[{opacity:0},{opacity:1}],{duration:incoming,easing:'cubic-bezier(.2,.75,.2,1)',fill:'both'});
+     old?.cancel();
+    },out);
+   },delay);
+  }
+  later(()=>{try{hooks?.onComplete?.()}finally{if(task===state)cancel()}},duration+60);
+ };
+})();
+
 /* v33: a single integrated review action, with an accessible collapse label. */
 (function(){
  const labels={uk:'Згорнути звернення',hr:'Sažmi poruku',en:'Collapse message'};
@@ -183,6 +247,7 @@ settings.addEventListener('click',e=>{
  if(b){
   const lang=b.dataset.protoLang;
   closeLanguageMenu();
+  paintLangBadge(lang);
   const existing=document.querySelector('#dnNativeLanguageMenu [data-dn-native-lang="'+lang+'"]');
   if(existing)existing.click();
   else {try{localStorage.setItem('dnLanguageSelected',lang)}catch(_){}}
@@ -208,6 +273,26 @@ new MutationObserver(updateThemeLabel).observe(document.body,{attributes:true,at
 // Loader is the original loader, decorated entirely with CSS, no duplicate waiting overlay.
 const slide=document.createElement('div');slide.className='dn-proto-slide';slide.setAttribute('aria-hidden','true');document.body.appendChild(slide);
 const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Change only flag attributes: replacing innerHTML reset the flag image for a frame. */
+const flagCodes={uk:'ua',hr:'hr',en:'gb'},flagNames={uk:'UA',hr:'HR',en:'EN'};
+for(const code of Object.values(flagCodes)){const prefetch=new Image();prefetch.decoding='async';prefetch.src='https://flagcdn.com/24x18/'+code+'.png';}
+function paintLangBadge(lang){
+ const label=settings.querySelector('[data-proto-lang-label]');
+ if(!label||!flagNames[lang])return;
+ const src='https://flagcdn.com/24x18/'+flagCodes[lang]+'.png';
+ const img=label.querySelector('img'),name=label.querySelector('span');
+ if(img&&name){
+  if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+  if(name.textContent!==flagNames[lang])name.textContent=flagNames[lang];
+ }else{
+  const image=document.createElement('img');
+  image.className='dn-lang-flag';image.src=src;image.width=24;image.height=18;
+  image.alt='';image.setAttribute('aria-hidden','true');
+  const text=document.createElement('span');text.textContent=flagNames[lang];
+  label.replaceChildren(image,text);
+ }
+}
 const getLang=()=>site.dataset.dnActiveLang in titles?site.dataset.dnActiveLang:'uk';
 function setLanguage(){
  const lang=getLang(),data=strings[lang];
@@ -218,7 +303,7 @@ function setLanguage(){
  const backLabel=({uk:'← На головну',hr:'← Na početnu',en:'← Back to home'})[lang];
  if(!waving)localizedBackLabels.forEach(node=>{if(node.textContent!==backLabel)node.textContent=backLabel;});
  const l=settings.querySelector('[data-proto-lang-label]');
- if(l&&!waving)l.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
+ if(l&&!waving)paintLangBadge(lang);
  const home=settings.querySelector('.dn-proto-home');if(home){const title=({uk:'На головну',hr:'Na početnu',en:'Back to home'})[lang];home.setAttribute('aria-label',title);home.setAttribute('title',title);}
  if(!waving){
   tabs.querySelectorAll('button').forEach((b,i)=>{b.textContent=titles[lang][i]});
@@ -253,9 +338,7 @@ window.dnProtoWaveTranslateCross=(el,lang)=>{
   el.lang=lang;
  }
  const flag=settings.querySelector('[data-proto-lang-label]');
- if(el===flag||el.contains(flag)){
-  flag.innerHTML='<img class="dn-lang-flag" src="https://flagcdn.com/24x18/'+({uk:'ua',hr:'hr',en:'gb'})[lang]+'.png" width="24" height="18" alt="" aria-hidden="true"><span>'+({uk:'UA',hr:'HR',en:'EN'})[lang]+'</span>';
- }
+ if(flag&&(el===flag||flag.contains(el)||el.contains(flag)))paintLangBadge(lang);
 };
 window.dnProtoWaveFinalize=()=>setLanguage();
 new MutationObserver(setLanguage).observe(site,{attributes:true,attributeFilter:['data-dn-active-lang']});setLanguage();
