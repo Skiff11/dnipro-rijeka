@@ -834,6 +834,22 @@ deviceMode.addEventListener?.('change',followSystem);
         '<button type="button" class="dn-swipe-coach-done">'+t.done+'</button>'+
       '</div>'+
     '</div>';
+  // Visitors may try the gesture immediately: dismiss and apply that swipe.
+  let touch=null;
+  guide.addEventListener('pointerdown',event=>{
+   if(event.pointerType!=='touch'&&event.pointerType!=='pen')return;
+   touch={x:event.clientX,y:event.clientY};
+  },{passive:true});
+  guide.addEventListener('pointerup',event=>{
+   if(!touch)return;
+   const dx=event.clientX-touch.x,dy=event.clientY-touch.y;
+   touch=null;
+   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+   const next=order.indexOf(active)+(dx<0?1:-1);
+   close();
+   if(next>=0&&next<order.length)go(order[next]);
+  },{passive:true});
+  guide.addEventListener('pointercancel',()=>{touch=null},{passive:true});
   guide.addEventListener('click',event=>{
    if(event.target===guide||event.target.closest('.dn-swipe-coach-close,.dn-swipe-coach-done'))close();
   });
