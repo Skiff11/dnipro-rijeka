@@ -82,12 +82,8 @@ if(content && !content.querySelector('.dn-proto-primary')){
   holder.appendChild(features);
  }
 }
-// Real on-site contact section: primary nav must not unexpectedly open Facebook.
-if(!main.querySelector('#contact')){
- const contact=document.createElement('section');contact.id='contact';contact.className='dn-proto-contact';
- contact.innerHTML='<div class="section-head"><div><div class="eyebrow">DNIPRO · RIJEKA</div><h2 data-proto-text="contactTitle"></h2></div><p data-proto-text="contactCopy"></p></div><div class="dn-proto-contact-actions"><a href="https://www.facebook.com/share/g/1DWaWAJCNk/" target="_blank" rel="noopener noreferrer" class="dn-proto-primary" data-proto-text="fb"></a><a href="https://www.youtube.com/@UKPDDnjiproRijeka" target="_blank" rel="noopener noreferrer" class="dn-proto-primary" data-proto-text="yt"></a></div>';
- main.appendChild(contact);
-}
+// The old duplicate contact banner was removed. The Contact tab now scrolls
+// directly to the existing Facebook / YouTube social hub in the footer.
 // Top tabs are always accessible on mobile. On desktop the original header nav stays visible.
 const tabs=document.createElement('nav');tabs.className='dn-proto-tabs notranslate';tabs.setAttribute('aria-label','Навігація сайтом');tabs.setAttribute('translate','no');
 for(let i=0;i<order.length;i++){

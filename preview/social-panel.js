@@ -52,6 +52,16 @@ hub.innerHTML=`
    </div>
   </article>
  </div>`;
+// Reuse the social hub as the Contact navigation destination without
+// adding another section or leaving an empty gap in the homepage.
+if(!root.querySelector('#contact')){
+ const target=document.createElement('span');
+ target.id='contact';
+ target.setAttribute('aria-hidden','true');
+ target.style.cssText='position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none';
+ hub.style.position='relative';
+ hub.prepend(target);
+}
 footer.insertBefore(hub,footer.firstChild);
 
 /* v33: the social hub belongs to the homepage, not the shared subpage footer. */
