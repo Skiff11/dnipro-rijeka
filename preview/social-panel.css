@@ -408,8 +408,26 @@ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social
 @media(max-width:740px) {
  body.dn-proto #publicSite .footer #dn-social-feed .dn-social-grid {
   grid-template-columns:minmax(0,1fr)!important;
-  grid-auto-rows:1fr!important;
+  /* Mobile: rows follow each card's content, not the tallest sibling. */
+  grid-auto-rows:max-content!important;
+  align-items:start!important;
   gap:16px!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt {
+  /* Prevent the YouTube card from inheriting Facebook's taller row height. */
+  height:max-content!important;
+  min-height:0!important;
+  align-self:start!important;
+  flex:0 0 auto!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--yt .dn-social-body {
+  height:auto!important;
+  min-height:0!important;
+ }
+ body.dn-proto #publicSite .footer #dn-social-feed .dn-social-card--fb {
+  height:auto!important;
+  min-height:0!important;
+  align-self:start!important;
  }
  body.dn-proto #publicSite .footer #dn-social-feed :is(.dn-social-fb-cover,.dn-social-card--yt .dn-social-cover){
   height:104px!important;min-height:104px!important;flex-basis:104px!important;
