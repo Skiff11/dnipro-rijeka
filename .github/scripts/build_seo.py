@@ -98,11 +98,17 @@ if 'rel="canonical"' not in text:
     text = text.replace('<head>', '<head>\n' + seo_head + '\n', 1)
 
 
-# Keep the actual organization crest discoverable, including after editor exports.
-# Google Search results can use the rel=icon URL when the site is eligible.
-search_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">'
-if 'href="favicon.png"' not in text:
-    text = text.replace('<head>', '<head>\n' + search_favicon + '\\n', 1)
+# Keep the official canonical-domain crest favicon discoverable.
+# Older SEO builds inserted a second favicon followed by the two VISIBLE
+# characters \n in <head>. Remove that legacy artifact on every export.
+legacy_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">'
+text = text.replace(legacy_favicon + '\\n', '')
+text = text.replace(legacy_favicon + '\n', '')
+canonical_favicon = '<link rel="icon" type="image/png" sizes="192x192" href="' + base_url + 'favicon.png">'
+if canonical_favicon not in text:
+    if '<head>' not in text:
+        raise RuntimeError('Missing HTML head')
+    text = text.replace('<head>', '<head>\n' + canonical_favicon + '\n', 1)
 
 # WebSite identity is useful to other crawlers. Google's automatic site-name
 # system does not support separate subdirectory names on shared GitHub Pages hosts.
@@ -116,7 +122,7 @@ if 'id="dn-website-identity"' not in text:
     identity = '<script id="dn-website-identity" type="application/ld+json">' + json.dumps(
         website_info, ensure_ascii=False, separators=(',', ':')
     ).replace('</', '<\\/') + '</script>'
-    text = text.replace('<head>', '<head>\n' + identity + '\\n', 1)
+    text = text.replace('<head>', '<head>\n' + identity + '\n', 1)
 
 if len(text.encode('utf-8')) >= 2_000_000:
     raise RuntimeError('Optimized HTML is still >= 2 MB; refusing to publish')
