@@ -1,5 +1,6 @@
 """Fast CI smoke test for the generated static site (no extra packages)."""
 from pathlib import Path
+from html.parser import HTMLParser
 import re
 import xml.etree.ElementTree as ET
 
@@ -14,10 +15,32 @@ assert 'Дніпро-Рієка' in html and 'Dnjipro Rijeka' in html, 'Organiza
 assert '«Дніпро»' in html and 'Рієка' in html, 'Organization name missing'
 
 assert '<link rel="icon" type="image/png" sizes="192x192" href="https://dniprorijeka.com/favicon.png">' in html, 'Canonical crest favicon missing'
-# The first portion of <head> must contain actual newlines, not visible "\n" strings.
-head_prefix = html.split('<head>', 1)[1].split('<script>', 1)[0]
-assert '\\n' not in head_prefix, 'Literal newline escape was inserted into HTML head'
+# Check the entire head, preserving valid escapes in scripts, styles and attributes.
+class HeadTextCheck(HTMLParser):
+    raw_elements = {'script', 'style', 'title', 'noscript'}
+    raw = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.raw_elements and self.raw is None:
+            self.raw = tag
+
+    def handle_endtag(self, tag):
+        if tag == self.raw:
+            self.raw = None
+
+    def handle_data(self, data):
+        if self.raw is None:
+            assert '\\n' not in data, 'Literal newline escape was inserted into HTML head'
+
+
+head = html.split('</head>', 1)[0]
+HeadTextCheck().feed(head)
+assert not re.search(r'<body\b[^>]*>\s*\\n', html, re.I), 'Literal newline before the first body element'
+head_prefix = head.split('<head>', 1)[1].split('<script>', 1)[0]
 assert 'href="favicon.png"' not in head_prefix, 'Duplicate relative favicon declaration'
+assert '<div data-nosnippet id="dnNativeLanguageDock"' in html
+assert re.search(r'<button class="site-theme-toggle"[^>]*><span data-nosnippet>', html)
+assert "settings.setAttribute('data-nosnippet','');" in (ROOT / 'preview/app.js').read_text(encoding='utf-8')
 assert (ROOT / 'CNAME').read_text(encoding='utf-8').strip() == 'dniprorijeka.com'
 assert '<link rel="canonical" href="https://dniprorijeka.com/">' in html
 assert '<meta name="robots" content="index, follow, max-image-preview:large">' in html

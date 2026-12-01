@@ -110,6 +110,30 @@ if canonical_favicon not in text:
         raise RuntimeError('Missing HTML head')
     text = text.replace('<head>', '<head>\n' + canonical_favicon + '\n', 1)
 
+# Characters outside metadata tags can implicitly open the body before <body>.
+# Preserve escapes inside comments, raw text elements and quoted attributes.
+head_markup = re.compile(
+    r'''(<!--.*?-->|<(?P<raw>script|style|title|noscript)\b[^>]*>.*?</(?P=raw)\s*>|'''
+    r'''<(?:"[^"]*"|'[^']*'|[^'">])*>)|\\n''',
+    re.I | re.S,
+)
+head_end = re.search(r'</head\s*>', text, re.I)
+if head_end is None:
+    raise RuntimeError('Missing HTML head end tag')
+text = head_markup.sub(lambda match: match.group(1) or '\n', text[:head_end.end()]) + text[head_end.end():]
+text = re.sub(r'(<body\b[^>]*>)((?:\s|\\n)+)',
+              lambda match: match[1] + match[2].replace('\\n', '\n'), text, count=1, flags=re.I)
+
+# Google supports data-nosnippet on div, span and section. Keep the controls
+# available for visitors and exclude only their text from search snippets.
+text = text.replace('<div id="dnNativeLanguageDock"', '<div data-nosnippet id="dnNativeLanguageDock"')
+text = text.replace("w.setAttribute('translate','no');\n  w.innerHTML=",
+                    "w.setAttribute('translate','no');w.setAttribute('data-nosnippet','');\n  w.innerHTML=")
+text = re.sub(r'(<button class="site-theme-toggle"[^>]*>)([^<]+)(</button>)',
+              r'\1<span data-nosnippet>\2</span>\3', text)
+text = text.replace('preview/app.js?v=20261130v48-foundation-back-wave',
+                    'preview/app.js?v=20261201-snippet-controls')
+
 # WebSite identity is useful to other crawlers. Google's automatic site-name
 # system does not support separate subdirectory names on shared GitHub Pages hosts.
 website_info = {
