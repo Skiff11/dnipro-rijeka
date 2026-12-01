@@ -28,6 +28,12 @@ jobs:
         run: python3 .github/scripts/build_seo.py
       - name: Validate SEO site and all image links
         run: python3 .github/scripts/test_seo.py
+      - name: Ensure SEO build is repeatable
+        run: |
+          cp index.html /tmp/dnipro-seo-first-pass.html
+          python3 .github/scripts/build_seo.py
+          cmp /tmp/dnipro-seo-first-pass.html index.html
+          python3 .github/scripts/test_seo.py
       - name: Commit generated site into main
         run: |
           git config user.name "github-actions[bot]"
