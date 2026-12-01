@@ -13,7 +13,11 @@ assert '<title>«Дніпро» — Рієка | Українське культ
 assert 'Дніпро-Рієка' in html and 'Dnjipro Rijeka' in html, 'Organization naming variants missing'
 assert '«Дніпро»' in html and 'Рієка' in html, 'Organization name missing'
 
-assert 'href="favicon.png"' in html, 'Official crest favicon missing'
+assert '<link rel="icon" type="image/png" sizes="192x192" href="https://dniprorijeka.com/favicon.png">' in html, 'Canonical crest favicon missing'
+# The first portion of <head> must contain actual newlines, not visible "\n" strings.
+head_prefix = html.split('<head>', 1)[1].split('<script>', 1)[0]
+assert '\\n' not in head_prefix, 'Literal newline escape was inserted into HTML head'
+assert 'href="favicon.png"' not in head_prefix, 'Duplicate relative favicon declaration'
 assert (ROOT / 'CNAME').read_text(encoding='utf-8').strip() == 'dniprorijeka.com'
 assert '<link rel="canonical" href="https://dniprorijeka.com/">' in html
 assert '<meta name="robots" content="index, follow, max-image-preview:large">' in html
