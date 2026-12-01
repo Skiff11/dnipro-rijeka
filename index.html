@@ -6347,16 +6347,10 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
  }
 
  function dnV109Meta(lang){
-  const d={
-   uk:['«Дніпро» — Рієка | Українське культурне товариство в Хорватії','Українське культурно-просвітнє товариство «Дніпро» — Рієка в Хорватії. Історія організації, учасники, концерти, культурні події та українські традиції.'],
-   hr:['„Dnjipro” – Rijeka | Ukrajinska kultura u Hrvatskoj','Ukrajinska kulturna zajednica „Dnjipro” – Rijeka: događanja, vijesti, kultura i priče naše zajednice.'],
-   en:['Dnipro – Rijeka | Ukrainian Culture in Croatia','The Dnipro – Rijeka Ukrainian cultural community in Croatia: events, news, culture and community stories.']
-  }[lang]||null;
-  if(!d)return;
-  document.title=d[0];
-  const desc=document.querySelector('meta[name="description"]');
-  if(desc)desc.setAttribute('content',d[1]);
+  // Keep the canonical Ukrainian SEO title and description stable.
+  // Interface translations are independent from search metadata.
  }
+
  function renderLanguage(root,code){
   if(!root)return;stopLanguageTransition(root);bootstrap(root);
   const lang=['uk','hr','en'].includes(code)?code:'uk';
@@ -6963,8 +6957,7 @@ function route(){const id=location.hash.slice(1);const page=id.startsWith('page-
  function updateLabel(lang){
    if(button){button.textContent=labels[lang];button.setAttribute('aria-label','Мова сайту: '+lang.toUpperCase());}
    document.documentElement.lang=lang;
-   const titles={uk:'«Дніпро» — Рієка | Українське культурне товариство в Хорватії',hr:'„Dnjipro”–Rijeka | Ukrajinska kultura u Hrvatskoj',en:'Dnipro–Rijeka | Ukrainian Culture in Croatia'};
-   document.title=titles[lang]||titles.uk;
+
  }
  /* v10.30: animate the foundation article itself when the main language
     changes. The original general text wave cannot animate display:none articles:
