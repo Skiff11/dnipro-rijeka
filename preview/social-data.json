@@ -12,8 +12,8 @@
       "published": "2026-12-12T21:43:05+00:00",
       "url": "https://www.youtube.com/watch?v=tiYOiEARPSE"
     },
-    "last_checked": "2026-12-14T14:22:17+00:00",
-    "last_success": "2026-12-14T14:22:17+00:00"
+    "last_checked": "2026-12-15T14:03:00+00:00",
+    "last_success": "2026-12-15T14:03:00+00:00"
   },
   "facebook": {
     "type": "group",
@@ -24,16 +24,16 @@
     "sync_status": "ok",
     "provider": "SocialCrawl",
     "last_post": {
-      "id": "1900602957633996",
-      "url": "https://www.facebook.com/groups/611586899868948/posts/1900602957633996/",
-      "text": "Друзі, а ось і відеозвіт Першого дня Шостого міжнародного фестивалю- конкурсу \" Щедрик, Ščedryk\"(5.12.2026)у Рієці, Хорватія.",
-      "published_at": "2026-12-12T22:11:56+00:00",
+      "id": "1903290537365238",
+      "url": "https://www.facebook.com/groups/611586899868948/posts/1903290537365238/",
+      "text": "",
+      "published_at": "2026-12-15T08:26:25+00:00",
       "author_name": "Olga Kaminska",
-      "image_url": "https://external-lhr11-1.xx.fbcdn.net/emg1/v/t13/2290518469270734890?url=https%3A%2F%2Fi.ytimg.com%2Fvi%2FtiYOiEARPSE%2Fhqdefault.jpg%3Fsqp%3D-oaymwEmCOADEOgC8quKqQMa8AEB-AH-DoACuAiKAgwIABABGGUgXShPMA8%3D%26rs%3DAOn4CLAV1p59sS4mtaND9LTeulAMXX54-w&fb_obo=1&utld=ytimg.com&_nc_sid=085657&_nc_ht=external-lhr11-1.xx.fbcdn.net&stp=c0.5000x0.5000f_dst-jpg_flffffff_p480x250_q75_tt6&ccb=18-1&_nc_gid=EVoUCKedWOAdpPMaW9bEvQ&_nc_zt=3&_nc_enc=UyyojcFWOJwONJDNd-ohbZjAHbIkTV7M_kr-3lF6Sj3OOOw8nzKtfTeEa8QLUx9Mm8YP-Dln-_L85hb-&oh=06_Q3_GAU6L5jOrSGK2nx7M4LCSOYvqqVp4sYR6Q4PX06_93d8U&oe=6B21BFFD"
+      "image_url": null
     },
-    "last_checked": "2026-12-14T14:22:17+00:00",
-    "last_success": "2026-12-14T14:22:25+00:00",
+    "last_checked": "2026-12-15T14:03:01+00:00",
+    "last_success": "2026-12-15T14:03:09+00:00",
     "canonical_url": "https://www.facebook.com/groups/611586899868948/"
   },
-  "updated_at": "2026-12-14T14:22:17+00:00"
+  "updated_at": "2026-12-15T14:03:00+00:00"
 }
