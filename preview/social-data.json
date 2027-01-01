@@ -12,7 +12,7 @@
       "published": "2026-12-18T11:55:21+00:00",
       "url": "https://www.youtube.com/watch?v=ihcdgFEmVV4"
     },
-    "last_checked": "2026-12-31T19:56:49+00:00",
+    "last_checked": "2027-01-01T07:06:38+00:00",
     "last_success": "2026-12-31T19:56:49+00:00"
   },
   "facebook": {
@@ -24,15 +24,15 @@
     "sync_status": "ok",
     "provider": "SocialCrawl",
     "last_post": {
-      "id": "1918323625861929",
-      "url": "https://www.facebook.com/groups/611586899868948/posts/1918323625861929/",
+      "id": "1920837378943887",
+      "url": "https://www.facebook.com/groups/611586899868948/posts/1920837378943887/",
       "text": "",
-      "published_at": "2026-12-29T12:57:06+00:00",
+      "published_at": "2026-12-31T20:49:56+00:00",
       "author_name": "Olga Kaminska",
       "image_url": null
     },
-    "last_checked": "2026-12-31T19:56:51+00:00",
-    "last_success": "2026-12-31T19:56:56+00:00",
+    "last_checked": "2027-01-01T07:06:38+00:00",
+    "last_success": "2027-01-01T07:06:48+00:00",
     "canonical_url": "https://www.facebook.com/groups/611586899868948/"
   },
   "updated_at": "2026-12-31T19:56:49+00:00"
